@@ -1,0 +1,2924 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美国金融监管与市场稳定架构 · 交互图解</title>
+<style id="appCss">
+
+  :root{
+    --bg:#f4f2ec; --card:#fff; --ink:#1f2328; --muted:#6b7280; --line:#d9d5cc;
+    --core:#d9531e; --core-bg:#fff1ea; --blue:#1f6fd1; --gray:#7a7a7a; --spec:#b45309;
+    --font:"Source Sans 3","IBM Plex Sans","Helvetica Neue","Segoe UI",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;overflow:hidden;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  header h1{font-size:16px;font-weight:600;margin-right:8px;white-space:nowrap}
+  header h1 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+  .controls{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
+  .controls input[type=text]{padding:5px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;width:220px;background:#fff}
+  .controls label{font-size:12px;color:#374151;display:flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+  .controls .zb{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:15px;line-height:1}
+  main{flex:1;min-height:0;display:flex}
+  #canvasWrap{position:relative;flex:1;overflow:hidden;background:
+    linear-gradient(90deg,rgba(0,0,0,.025) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px) 0 0/40px 40px,var(--bg)}
+  svg#svg{width:100%;height:100%;display:block;cursor:grab}
+  svg#svg.panning{cursor:grabbing}
+  #hint{position:absolute;right:14px;top:12px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.9);padding:6px 10px;border-radius:8px;border:1px solid var(--line);pointer-events:none}
+  #tooltip{position:absolute;pointer-events:none;background:rgba(31,35,40,.94);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;max-width:260px;display:none;z-index:10;line-height:1.45}
+  aside{width:340px;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  #legendBox{border-bottom:1px solid var(--line);padding:10px 16px 8px}
+  #legendBox .lh{font-size:13px;font-weight:600;color:#374151;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center}
+  #legendBox .lh span{font-size:11px;color:var(--muted);font-weight:400}
+  #legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px;padding-top:6px}
+  #legend .lt{grid-column:1/-1;font-weight:600;color:#374151;margin-top:4px}
+  #legend .li{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;color:#374151;white-space:nowrap}
+  #legend .li.off{opacity:.35}
+  #legend .li.fixed{cursor:default}
+  #legend svg{width:34px;height:12px;flex:none}
+  #panel{padding:14px 16px 20px;overflow:auto;flex:1;min-height:120px}
+  #panel h2{font-size:16px;margin:2px 0 6px;line-height:1.35}
+  #panel .tag{display:inline-block;font-size:11px;letter-spacing:.06em;color:#fff;background:#6b7280;border-radius:4px;padding:1px 6px}
+  #panel .tag.core{background:var(--core)}
+  #panel .tag.spec{background:var(--spec)}
+  #panel .tier{font-size:12px;color:var(--muted);margin-bottom:8px}
+  #panel .desc{font-size:13px;color:#374151;margin:6px 0 10px}
+  #panel .data{font-size:13px;color:var(--core);font-weight:600;margin-bottom:8px}
+  #panel h3{font-size:13px;margin:12px 0 6px;color:#374151}
+  #panel ul{list-style:none}
+  #panel li{font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line);color:#374151}
+  #panel li .st{display:inline-block;width:20px}
+  #panel .ok{color:#15803d;font-weight:700}
+  #panel .approx{color:var(--spec);font-weight:700}
+  #panel .src{display:block;color:var(--muted);font-size:11.5px}
+  #panel .empty{color:var(--muted);font-size:13px}
+  #dataBox{border-top:1px solid var(--line);flex:none}
+  #dataBox .dh{font-size:13px;font-weight:600;color:#374151;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;padding:9px 16px}
+  #dataBox .dh span{font-size:11px;color:var(--muted);font-weight:400}
+  #dataTable{max-height:44vh;overflow:auto;padding:0 16px 10px}
+  #dataTable .note{font-size:12px;color:var(--muted);margin:0 0 6px}
+  #dataTable .dr{padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  #dataTable .dr .num{font-weight:600;color:var(--core)}
+  #dataTable .dr .meta{color:var(--muted);font-size:11.5px;margin-top:2px;display:block}
+  #dataTable .st.ok{color:#15803d;font-weight:700;margin-right:4px}
+  #dataTable .st.approx{color:var(--spec);font-weight:700;margin-right:4px}
+  /* SVG elements */
+  .node{cursor:pointer}
+  .node rect.box{fill:#fff;stroke:#2b2b2b;stroke-width:1.4}
+  .node.ministry rect.box{stroke:#8a8a8a;fill:#fafaf8}
+  .node.intermediary rect.box{stroke:#b5b1a8;fill:#fafaf8}
+  .node.local rect.box{stroke:#8a8a8a;stroke-dasharray:6 4;fill:#fff}
+  .node.person rect.box{stroke:#1f3a5f;fill:#f3f6fb}
+  .node.core rect.box{stroke:var(--core);stroke-width:2.4;fill:var(--core-bg)}
+  .node.outcome rect.box{stroke:#2b2b2b;fill:#fff}
+  .node.spec rect.box{stroke:var(--spec);stroke-dasharray:6 4;fill:#fffaf3}
+  .node.spec .title{fill:#7c3a06}
+  .node text{pointer-events:none}
+  .node .tag{font-size:9.5px;letter-spacing:.08em;fill:#9ca3af;font-weight:600}
+  .node .title{font-size:13px;font-weight:700;fill:#111827}
+  .node .ln{font-size:11.5px;fill:#4b5563}
+  .node .dat{font-size:12px;font-weight:700;fill:var(--core)}
+  /* hover / selection: bold only, never hide */
+  .node.up rect.box{stroke-width:3.6px}
+  .node.core.up rect.box{stroke-width:4.4px}
+  .node.hl rect.box{stroke-width:4.4px;filter:drop-shadow(0 0 6px rgba(31,35,40,.45))}
+  .node.core.hl rect.box{filter:drop-shadow(0 0 7px rgba(217,83,30,.6))}
+  .node.up:not(.core):not(.person) rect.box,.node.hl:not(.core):not(.person) rect.box{fill:#fff7f1}
+  /* 动效：节点边框上巡游的光带（亮头 + 渐隐尾；颜色取自该节点边框色：--tc 尾部原色，--hc 头部提亮色） + 连线上的流光 */
+  .ring,.flow{pointer-events:none}
+  .ring .t3{stroke:var(--tc);stroke-opacity:.14}
+  .ring .t2{stroke:var(--tc);stroke-opacity:.26}
+  .ring .t1{stroke:var(--hc);stroke-opacity:.55}
+  .ring .t0{stroke:var(--hc);stroke-opacity:.95}
+  .flow.halo{stroke:#ff8a3d}
+  .flow.core{stroke:#fff}
+  @keyframes hlPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(31,35,40,.4))}50%{filter:drop-shadow(0 0 12px rgba(31,35,40,.6))}}
+  @keyframes hlPulseCore{0%,100%{filter:drop-shadow(0 0 6px rgba(217,83,30,.5))}50%{filter:drop-shadow(0 0 14px rgba(217,83,30,.75))}}
+  .node.hl rect.box{animation:hlPulse 1.6s ease-in-out infinite}
+  .node.core.hl rect.box{animation:hlPulseCore 1.6s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){.node.hl rect.box,.node.core.hl rect.box{animation:none}}
+  .node.dim{opacity:.3}
+  .node.hit rect.box{stroke:#f59e0b;stroke-width:3}
+  .edge{fill:none;cursor:pointer;transition:opacity .15s;stroke-linejoin:round}
+  .edge.up{filter:drop-shadow(0 0 2px rgba(0,0,0,.3))}
+  .edge.dim{opacity:.12}
+  .elabel{font-size:11px;cursor:pointer;transition:opacity .15s}
+  .elabel.dim{opacity:.12}
+  .elabel rect{fill:rgba(255,255,255,.92);stroke:#e5e1d8;stroke-width:.6}
+  .elabel.up text{font-weight:700}
+  .elabel.up rect{stroke:#b5b1a8;stroke-width:1}
+  .tiercard rect{fill:#fff;stroke:#c9c5bb}
+  .tiercard .tt{font-size:15px;font-weight:700;fill:#111827}
+  .tiercard .td{font-size:11px;fill:#6b7280}
+  .tiercard.spec rect{stroke:#e0c9a8;fill:#fffaf3}
+  .tiercard.spec .tt{fill:#7c3a06}
+  /* 工具栏按钮 / 侧栏开关 / 图层开关 */
+  .tb{padding:5px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font:inherit;font-size:12px;color:#374151;white-space:nowrap;line-height:1.4}
+  .tb:hover{background:#f3f2ee}
+  .tb:disabled{opacity:.45;cursor:not-allowed}
+  .tb.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #panelToggle{order:2;flex:none}
+  #panelToggle .m{display:none}
+  .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tools .sep{width:1px;height:18px;background:var(--line)}
+  body.no-aside aside{display:none}
+  #legend .li.layer{cursor:pointer}
+  #legend .li.layer input{margin:0 0 0 2px}
+  /* 提示 / 导出弹窗 */
+  #toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(31,35,40,.94);color:#fff;font-size:13px;padding:8px 14px;border-radius:8px;z-index:20;pointer-events:none;max-width:80%;text-align:center}
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+  #modal .mb{background:#fff;border-radius:10px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  #modal .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+  #modal .mh button{border:0;background:none;font-size:16px;cursor:pointer;color:#374151}
+  #modal textarea{flex:1;min-height:220px;max-height:56vh;margin:10px 14px;padding:10px;border:1px solid var(--line);border-radius:6px;font:12px/1.45 ui-monospace,Consolas,Menlo,monospace;resize:vertical;white-space:pre;color:#111827;background:#fbfaf7}
+  #modal .mf{display:flex;gap:8px;justify-content:flex-end;padding:0 14px 12px;flex-wrap:wrap}
+  #hintM{display:none}
+  /* ---------- 移动端（≤860px）：画布铺满，侧栏变为底部抽屉；桌面端规则不受影响 ---------- */
+  @media (max-width: 860px){
+    html,body{height:100dvh}
+    body{-webkit-text-size-adjust:100%}
+    header{flex-wrap:wrap;gap:6px 8px;padding:8px 10px}
+    header h1{font-size:13px;white-space:normal;flex:1 1 auto;margin-right:0;min-width:0}
+    header h1 small{display:block;margin-left:0;font-size:10.5px}
+    #panelToggle{order:0;margin-left:auto}
+    #panelToggle .d{display:none}
+    #panelToggle .m{display:inline}
+    .controls{margin-left:0;flex:1 1 100%;gap:6px;flex-wrap:wrap;min-width:0}
+    .controls input[type=text]{flex:1 1 100%;width:auto}
+    .tools{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;min-width:0}
+    .tools>*{flex:none}
+    .tools .sep{display:none}
+    .controls label{font-size:11px;white-space:nowrap}
+    .tb{padding:5px 8px;font-size:11.5px}
+    main{position:relative}
+    #canvasWrap{position:absolute;inset:0}
+    svg#svg{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    #hint{display:none}
+    #hintM{display:block;position:absolute;left:10px;bottom:10px;font-size:11px;color:var(--muted);background:rgba(255,255,255,.88);padding:4px 8px;border-radius:8px;border:1px solid var(--line);pointer-events:none}
+    aside{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:60%;max-height:60%;border-left:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.14);transform:translateY(105%);transition:transform .25s ease;z-index:5}
+    body.no-aside aside{display:flex}
+    body.sheet-open aside{transform:none}
+    body.sheet-open #hintM{display:none}
+    #legendBox{padding:8px 12px 6px}
+    #panel{padding:10px 12px 14px;min-height:0}
+    #dataTable{max-height:40vh}
+    #modal{padding:10px}
+    #modal textarea{max-height:48vh;font-size:11px}
+  }
+  [hidden]{display:none!important}
+
+  footer#disclaimer{flex:none;z-index:6;background:#fff;border-top:1px solid var(--line);padding:7px 16px;font-size:11.5px;line-height:1.45;color:#6b7280;}
+  @media (max-width: 860px){
+    footer#disclaimer{font-size:10.5px;padding:6px 10px;padding-bottom:max(8px, env(safe-area-inset-bottom));}
+  }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>美国金融监管与市场稳定架构 · 交互图解<small>合并版：机构与资金流 + 人事与决策链 + 核验数据</small></h1>
+  <button class="tb" id="panelToggle" title="显示 / 隐藏侧栏（图例 · 详情 · 核验数据）"><span class="d">◧ 侧栏</span><span class="m">面板 ▲</span></button>
+  <div class="controls">
+    <input id="search" type="text" placeholder="搜索机构 / 人名 / 缩写 / 关键词…">
+    <div class="tools">
+      <label><input type="checkbox" id="showLabels" checked>连线标注</label>
+      <label><input type="checkbox" id="showData" checked>数据</label>
+      <button class="zb" id="zin" title="放大">＋</button>
+      <button class="zb" id="zout" title="缩小">－</button>
+      <button class="zb" id="zreset" title="复位">⟲</button>
+      <span class="sep"></span>
+      <button class="tb" id="mAll" title="复制整张图的 Mermaid 流程图代码">Mermaid 全图</button>
+      <button class="tb" id="mSel" title="先点击固定一个节点：导出它及其全部上游链路" disabled>Mermaid 选中</button>
+      <button class="tb" id="pngBtn" title="把整张图复制为 PNG 到剪贴板（忽略高亮与缩放）">复制 PNG</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div id="canvasWrap">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="hint">滚轮缩放 · 拖拽平移 · 悬停加粗上游链路 · 点击节点查看核验详情</div>
+    <div id="hintM">双指缩放 · 拖拽平移 · 点按节点看详情</div>
+    <div id="tooltip"></div>
+    <div id="toast" hidden></div>
+  </div>
+  <aside>
+    <div id="legendBox">
+      <div class="lh" id="legendToggle">图例 <span id="legendHint">点击连线类型可隐藏 / 显示 ▾</span></div>
+      <div id="legend"></div>
+    </div>
+    <div id="panel"></div>
+    <div id="dataBox">
+      <div class="dh" id="dataToggle">核验数据总表 <span id="dataHint"></span></div>
+      <div id="dataTable" hidden></div>
+    </div>
+  </aside>
+</main>
+<footer id="disclaimer">仅供学习研究，不构成投资、监管或法律建议。人事与数据以标注来源及时点为准，可能滞后。作者推演层已明确标注，非官方表述。</footer>
+<div id="modal" hidden>
+  <div class="mb">
+    <div class="mh"><span id="mTitle"></span><button id="mClose" title="关闭">✕</button></div>
+    <textarea id="mText" readonly spellcheck="false"></textarea>
+    <div class="mf"><button class="tb" id="mDl">下载文件</button><button class="tb" id="mCopy">复制代码</button></div>
+  </div>
+</div>
+<script>
+// ---------- 连线类型 ----------
+const TYPES = {
+  "admin": {
+    "label": "任命、督导与名义问责",
+    "color": "#4a4a4a",
+    "dash": null,
+    "width": 1.6
+  },
+  "top": {
+    "label": "顶层统筹与协调（含 FSOC）",
+    "color": "#8a8a8a",
+    "dash": "2 5",
+    "width": 1.9
+  },
+  "equity": {
+    "label": "股权、控股或接管",
+    "color": "#d9531e",
+    "dash": null,
+    "width": 2.6
+  },
+  "fund": {
+    "label": "流动性、保险与财政支持",
+    "color": "#1f6fd1",
+    "dash": null,
+    "width": 2.1
+  },
+  "entrust": {
+    "label": "清算结算、托管与市场公用",
+    "color": "#222222",
+    "dash": null,
+    "width": 1.6
+  },
+  "regulate": {
+    "label": "审慎、行为与市场监管",
+    "color": "#7a7a7a",
+    "dash": "7 5",
+    "width": 1.6
+  },
+  "map": {
+    "label": "政策传导映射（推演）",
+    "color": "#b45309",
+    "dash": "2 4",
+    "width": 1.4
+  }
+};
+
+// 节点样式：[kind, 图例名称（≤8字，适配两栏）, fill, stroke, stroke-width, dash]
+const KINDS = [
+  ["core", "稳定与市场核心", "#fff1ea", "#d9531e", 2.4, null],
+  ["top", "顶层机关", "#fff", "#2b2b2b", 1.4, null],
+  ["person", "决策负责人", "#f3f6fb", "#1f3a5f", 1.6, null],
+  ["ministry", "联邦监管机构", "#fafaf8", "#8a8a8a", 1.4, null],
+  ["intermediary", "基础设施与自律", "#fafaf8", "#b5b1a8", 1.4, null],
+  ["local", "州监管与协同", "#fff", "#8a8a8a", 1.4, "4 3"],
+  ["outcome", "市场承接端", "#fff", "#2b2b2b", 1.4, null],
+  ["spec", "传导映射（推演）", "#fffaf3", "#b45309", 1.4, "4 3"]
+];
+
+// ---------- 合并图：六层（第0层 → 决策层 → 第2层 → 第3层 → 第4层 → 第5层） ----------
+const G = {
+  "W": 2360,
+  "H": 2020,
+  "tierY": [
+    50,
+    355,
+    650,
+    960,
+    1330,
+    1650
+  ],
+  "tiers": [
+    [
+      "第0层",
+      "顶层统筹与",
+      "法定授权"
+    ],
+    [
+      "决策层",
+      "经提名与确认",
+      "的机关首长"
+    ],
+    [
+      "第2层",
+      "联邦监管与",
+      "政策机构"
+    ],
+    [
+      "第3层",
+      "市场基础设施、",
+      "自律与稳定支撑"
+    ],
+    [
+      "第4层",
+      "市场承接端"
+    ],
+    [
+      "第5层",
+      "政策工具与传导",
+      "（推演已单标）"
+    ]
+  ],
+  "specTiers": [
+    5
+  ],
+  "nodes": [
+    {
+      "id": "CONGRESS",
+      "tier": 0,
+      "x": 465,
+      "kind": "top",
+      "tag": "CONGRESS",
+      "title": "国会",
+      "lines": [
+        "参议院银行、住房与城市事务委员会；众议院金融服务委员会",
+        "立法、拨款、监督与人事确认（advice and consent）",
+        "《多德—弗兰克法》等金融稳定立法的法定授权来源"
+      ],
+      "verified": [
+        [
+          "ok",
+          "参议院对高级官员的确认权来自宪法第二条第二款（advice and consent）",
+          "美国宪法 / congress.gov"
+        ],
+        [
+          "ok",
+          "参议院银行、住房与城市事务委员会与众议院金融服务委员会为金融监管主要授权与监督委员会",
+          "Senate Banking / House Financial Services 官网"
+        ],
+        [
+          "ok",
+          "金融稳定监督委员会由《多德—弗兰克法》第111条设立（12 U.S.C. § 5321）",
+          "uscode.house.gov"
+        ]
+      ]
+    },
+    {
+      "id": "POTUS",
+      "tier": 0,
+      "x": 1110,
+      "kind": "top",
+      "tag": "POTUS",
+      "title": "总统与白宫",
+      "lines": [
+        "现任总统唐纳德·J·特朗普（第47任，2025-01-20 就职）",
+        "提名美联储理事与主席、财政部长及其他独立机构首长",
+        "含国家经济委员会（NEC）等政策协调；不负责银行日常检查"
+      ],
+      "verified": [
+        [
+          "ok",
+          "唐纳德·J·特朗普于 2025-01-20 宣誓就任第47任总统",
+          "White House / USAGov（检索 2026-12-01）"
+        ],
+        [
+          "ok",
+          "美联储理事、主席、副主席须由总统提名、参议院确认；主席任期四年，与理事任期分离",
+          "federalreserve.gov 理事会说明"
+        ],
+        [
+          "ok",
+          "总统不从事银行日常现场检查；审慎监管由联储、货币监理署、联邦存款保险公司等依法行使",
+          "各机关法定职责（见相应节点）"
+        ]
+      ]
+    },
+    {
+      "id": "FSOC",
+      "tier": 0,
+      "x": 1540,
+      "kind": "core",
+      "tag": "FSOC · CORE",
+      "title": "金融稳定监督委员会",
+      "lines": [
+        "《多德—弗兰克法》第一编设立；财政部长任法定主席",
+        "10名投票成员、5名非投票顾问成员",
+        {
+          "t": "识别系统性风险并协调应对，不替代各机关独立法定职权",
+          "red": true
+        }
+      ],
+      "verified": [
+        [
+          "ok",
+          "Dodd-Frank §111（12 U.S.C. § 5321）：设立 FSOC，财政部长为 Chairperson",
+          "uscode.house.gov / 财政部 FSOC 页面"
+        ],
+        [
+          "ok",
+          "投票成员：财政部长、美联储主席、货币监理官、CFPB 局长、SEC 主席、FDIC 董事长、CFTC 主席、FHFA 局长、NCUA 主席，以及经参议院确认的独立保险专家成员（六年任期）",
+          "财政部 Council Members 页（检索 2026-12-01）"
+        ],
+        [
+          "ok",
+          "非投票成员：金融研究办公室主任、联邦保险办公室主任，以及州保险、州银行、州证券监管代表",
+          "同上"
+        ],
+        [
+          "ok",
+          "独立保险专家成员：2026年公开会议材料未列出现任姓名，本图仅标职位（现任姓名待核验）",
+          "财政部 FSOC 2026 年会议纪要 / 成员页"
+        ]
+      ]
+    },
+    {
+      "id": "WARSH",
+      "tier": 1,
+      "x": 250,
+      "kind": "person",
+      "tag": "FED CHAIR",
+      "title": "凯文·沃什",
+      "lines": [
+        "Kevin Warsh，美联储主席（2026-05-22 就任主席与理事）",
+        "主持理事会并任联邦公开市场委员会（FOMC）主席",
+        "主席任期至 2030-05-21；理事任期至 2040-01-31"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2026-05-22 宣誓就任美联储理事会主席与理事；当日 FOMC 一致推选其为委员会主席",
+          "federalreserve.gov 新闻稿 other20260522a"
+        ],
+        [
+          "ok",
+          "由总统特朗普于 2026-03-04 提名；参议院 2026-05-12 确认理事、2026-05-13 确认主席",
+          "同上"
+        ],
+        [
+          "ok",
+          "主席任期至 2030-05-21，理事任期至 2040-01-31；官方简历页仍列其为 Chairman（检索 2026-12-01）",
+          "federalreserve.gov/aboutthefed/bios/board/warsh.htm"
+        ]
+      ]
+    },
+    {
+      "id": "BESSENT",
+      "tier": 1,
+      "x": 465,
+      "kind": "person",
+      "tag": "TREASURY · FSOC",
+      "title": "斯科特·贝森特",
+      "lines": [
+        "Scott Bessent，第79任财政部长（2025-01-28 宣誓）",
+        {
+          "t": "任 FSOC 法定主席；负责国债、ESF 及制裁与反洗钱政策",
+          "red": true
+        },
+        "FinCEN、OFAC、联邦保险办公室与财政局等属财政部体系"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2025-01-28 宣誓就任第79任财政部长",
+          "home.treasury.gov 新闻稿 sb0001"
+        ],
+        [
+          "ok",
+          "财政部官员页仍列 Scott Bessent 为 Secretary of the Treasury（检索 2026-12-01）；FY2026 机构财务报告于 2026-11-16 由其签署",
+          "财政部官员页 / FY2026 AFR"
+        ],
+        [
+          "ok",
+          "财政部长依法担任 FSOC 主席；ESF 的操作须经财政部长明确授权",
+          "12 U.S.C. § 5321；财政部 ESF 页面"
+        ]
+      ]
+    },
+    {
+      "id": "ATKINS",
+      "tier": 1,
+      "x": 680,
+      "kind": "person",
+      "tag": "SEC CHAIR",
+      "title": "保罗·S·阿特金斯",
+      "lines": [
+        "Paul S. Atkins，第34任 SEC 主席（2025-04-21 宣誓）",
+        "资本市场行为、发行与交易监管的核心负责人",
+        "官方委员页：Chairman since 2025，任期至 2031"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2025-04-21 宣誓就任第34任 SEC 主席；2025-01-20 提名，2025-04-09 参议院确认",
+          "sec.gov 新闻稿 2025-68"
+        ],
+        [
+          "ok",
+          "SEC 委员页列 Paul S. Atkins 为 Chairman since 2025，Term expires 2031（页标最近更新 2026-10-03，检索 2026-12-01）",
+          "sec.gov/about/commissioner.shtml"
+        ]
+      ]
+    },
+    {
+      "id": "SELIG",
+      "tier": 1,
+      "x": 895,
+      "kind": "person",
+      "tag": "CFTC CHAIR",
+      "title": "迈克尔·S·塞利格",
+      "lines": [
+        "Michael S. Selig，第16任 CFTC 主席（2025-12-22 宣誓）",
+        "负责期货、互换与商品衍生品市场监管"
+      ],
+      "verified": [
+        [
+          "ok",
+          "迈克尔·S·塞利格于 2025-12-22 宣誓就任第16任 CFTC 主席",
+          "cftc.gov Chairman Michael S. Selig 页面（检索 2026-12-01）"
+        ]
+      ]
+    },
+    {
+      "id": "HILL",
+      "tier": 1,
+      "x": 1110,
+      "kind": "person",
+      "tag": "FDIC CHAIR",
+      "title": "特拉维斯·希尔",
+      "lines": [
+        "Travis Hill，FDIC 第23任董事长（2026-01-13 宣誓）",
+        "此前自 2025-01-20 起任代理董事长",
+        "负责存款保险、银行处置与部分州银行监管"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2026-01-13 宣誓就任第23任 FDIC 董事长；2025-09-30 由总统提名五年任期，2025-12-18 参议院确认",
+          "fdic.gov 新闻稿（2026-01-13）"
+        ],
+        [
+          "ok",
+          "FDIC 董事会页仍列 Travis Hill 为 Chairman（页标最近更新 2026-10-26，检索 2026-12-01）",
+          "fdic.gov/about/board-directors-senior-executives"
+        ]
+      ]
+    },
+    {
+      "id": "GOULD",
+      "tier": 1,
+      "x": 1325,
+      "kind": "person",
+      "tag": "COMPTROLLER",
+      "title": "乔纳森·V·古尔德",
+      "lines": [
+        "Jonathan V. Gould，第32任货币监理官（2025-07-15 就职）",
+        "总统提名，参议院 2025-07-10 确认",
+        "领导货币监理署，监管国民银行与联邦储蓄协会"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2025-07-15 就任第32任货币监理官；2025-02-11 提名，2025-07-10 参议院确认",
+          "occ.gov 新闻稿 2025-70"
+        ],
+        [
+          "ok",
+          "OCC 领导层页仍列其为 Comptroller of the Currency（检索 2026-12-01）",
+          "occ.gov 领导层页"
+        ]
+      ]
+    },
+    {
+      "id": "FED",
+      "tier": 2,
+      "x": 250,
+      "kind": "core",
+      "tag": "FED · CORE",
+      "title": "联邦储备系统",
+      "lines": [
+        "理事会（最多7人）与12家联邦储备银行",
+        "纽约联储市场柜台执行公开市场操作并管理 SOMA",
+        "货币政策独立于财政部日常指挥；兼具最后贷款人职能"
+      ],
+      "data": [
+        "副主席 Jefferson；监管副主席 Bowman"
+      ],
+      "verified": [
+        [
+          "ok",
+          "理事会由总统提名、参议院确认；正职理事任期十四年，主席、副主席与监管事务副主席任期四年",
+          "federalreserve.gov 理事会说明"
+        ],
+        [
+          "ok",
+          "理事会成员页（检索 2026-12-01）列：主席 Kevin Warsh；副主席 Philip N. Jefferson；监管事务副主席 Michelle W. Bowman；以及 Barr、Cook、Powell、Waller",
+          "federalreserve.gov/aboutthefed/bios/board/"
+        ],
+        [
+          "ok",
+          "Jefferson 于 2023-09-13 就任副主席（四年任期），自 2022-05-23 起为理事，理事任期至 2036-01-31",
+          "federalreserve.gov Jefferson 简历页"
+        ],
+        [
+          "ok",
+          "杰罗姆·鲍威尔现为理事会成员、非常任主席（其主席职务由 Warsh 于 2026-05-22 接任）",
+          "federalreserve.gov 理事会页与 2026-05-22 新闻稿"
+        ],
+        [
+          "ok",
+          "公开市场操作由纽约联邦储备银行市场柜台按 FOMC 指令执行，并管理系统公开市场账户（SOMA）",
+          "newyorkfed.org 市场操作说明"
+        ]
+      ]
+    },
+    {
+      "id": "TREASURY",
+      "tier": 2,
+      "x": 465,
+      "kind": "core",
+      "tag": "TREASURY · CORE",
+      "title": "财政部",
+      "lines": [
+        "内阁部：国债发行、财政服务、国际金融与金融制裁",
+        "下属或挂靠：FinCEN、OFAC、联邦保险办公室（FIO）、财政局",
+        "管理外汇稳定基金（ESF）；为 FSOC 提供行政支持"
+      ],
+      "verified": [
+        [
+          "ok",
+          "财政部使命包括经济与金融体系稳定、国债管理与国家安全相关金融措施",
+          "home.treasury.gov"
+        ],
+        [
+          "ok",
+          "FinCEN、OFAC、FIO 与 Bureau of the Fiscal Service 均属财政部组织体系",
+          "财政部组织 / 官员与局级页面"
+        ],
+        [
+          "ok",
+          "ESF 依据 1934 年《黄金储备法》（其后修正）；操作须经财政部长明确授权，并在法定范围内使用",
+          "home.treasury.gov ESF 页面"
+        ]
+      ]
+    },
+    {
+      "id": "SEC",
+      "tier": 2,
+      "x": 680,
+      "kind": "core",
+      "tag": "SEC · CORE",
+      "title": "证券交易委员会",
+      "lines": [
+        "依据 1933 年《证券法》与 1934 年《证券交易法》设立",
+        "保护投资者、维护公平有序有效的市场、促进资本形成",
+        "监督 FINRA、MSRB、清算机构及 PCAOB（会计监督）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "SEC 为独立联邦机构，由总统提名、参议院确认的五名委员组成，同一政党不超过三人",
+          "sec.gov 委员页"
+        ],
+        [
+          "ok",
+          "法定使命：protect investors, maintain fair, orderly and efficient markets, and facilitate capital formation",
+          "sec.gov"
+        ],
+        [
+          "ok",
+          "PCAOB 由《萨班斯—奥克斯利法》设立，受 SEC 监督",
+          "pcaobus.org / sec.gov"
+        ]
+      ]
+    },
+    {
+      "id": "CFTC",
+      "tier": 2,
+      "x": 895,
+      "kind": "ministry",
+      "tag": "CFTC",
+      "title": "商品期货交易委员会",
+      "lines": [
+        "1974 年设立的独立机构；《商品交易法》授权",
+        "监管期货、期权与互换等衍生品市场及注册 DCO",
+        "《多德—弗兰克法》扩大其互换监管范围"
+      ],
+      "verified": [
+        [
+          "ok",
+          "CFTC 为 1974 年设立的独立联邦机构，监管美国商品期货、期权及（经 Dodd-Frank 扩大的）互换市场",
+          "cftc.gov About"
+        ],
+        [
+          "ok",
+          "衍生品清算组织（DCO）由 CFTC 注册并监管",
+          "CFTC DCO 监管说明"
+        ]
+      ]
+    },
+    {
+      "id": "FDIC",
+      "tier": 2,
+      "x": 1110,
+      "kind": "ministry",
+      "tag": "FDIC",
+      "title": "联邦存款保险公司",
+      "lines": [
+        "独立机构：存款保险、银行监督与失败机构处置",
+        "管理存款保险基金（DIF）；标准上限 25 万美元",
+        "在《多德—弗兰克法》第二编下可担任有序清算接收人"
+      ],
+      "data": [
+        "标准保险上限（SMDIA）：每存款人、每机构、每所有权类别 25 万美元"
+      ],
+      "verified": [
+        [
+          "ok",
+          "FDIC 为国会设立的独立机构，职能包括存款保险、安全稳健与消费者保护检查，以及接管失败参保机构",
+          "fdic.gov"
+        ],
+        [
+          "ok",
+          "标准最大存款保险金额（SMDIA）为每存款人、每家参保银行、每一所有权类别 25 万美元（含本金与应计利息）",
+          "fdic.gov Understanding Deposit Insurance"
+        ],
+        [
+          "ok",
+          "《多德—弗兰克法》第二编授权在特定条件下对覆盖金融公司实施有序清算，FDIC 担任接收人（12 U.S.C. § 5384 等）",
+          "fdic.gov Title II 概述 / uscode.house.gov"
+        ]
+      ]
+    },
+    {
+      "id": "OCC",
+      "tier": 2,
+      "x": 1325,
+      "kind": "ministry",
+      "tag": "OCC",
+      "title": "货币监理署",
+      "lines": [
+        "1863 年设立，为财政部属独立局（非财政部日常指挥）",
+        "特许并监管国民银行、联邦储蓄协会及外资银行联邦分行",
+        "货币监理官为 FSOC 投票成员，并依法进入 FDIC 董事会"
+      ],
+      "verified": [
+        [
+          "ok",
+          "OCC 为财政部的独立局（independent bureau），负责特许、监管国民银行与联邦储蓄协会等",
+          "occ.gov About / Leadership"
+        ],
+        [
+          "ok",
+          "货币监理官为 FSOC 投票成员，并担任 FDIC 董事会成员",
+          "财政部 FSOC 成员页；fdic.gov 董事会页（列 Jonathan V. Gould）"
+        ],
+        [
+          "ok",
+          "本图 OCC 仅指 Office of the Comptroller of the Currency；期权清算公司另标为 OPTIONS-CC，以免混淆",
+          "本图标注约定"
+        ]
+      ]
+    },
+    {
+      "id": "CFPB_NCUA",
+      "tier": 2,
+      "x": 1540,
+      "kind": "ministry",
+      "tag": "CFPB · NCUA",
+      "title": "消费者金融保护局与国家信用社管理局",
+      "lines": [
+        "CFPB：多德—弗兰克法设立，联邦消费者金融保护（现任为代理局长）",
+        "代理局长 Mark Paoletta（2026-08-01 起）",
+        "NCUA：联邦信用社特许、监管与股份保险；主席 John Crews（2026-08-24 起）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "CFPB 由《多德—弗兰克法》设立，负责联邦消费者金融保护法律的规则制定、监督与执法",
+          "consumerfinance.gov"
+        ],
+        [
+          "ok",
+          "Mark Paoletta 于 2026-08-01 起担任 CFPB 代理局长（官方 About the Director 页，检索 2026-12-01）",
+          "consumerfinance.gov/about-us/the-bureau/about-director/"
+        ],
+        [
+          "ok",
+          "John Crews 于 2026-08-24 宣誓就任第14任 NCUA 主席；2026-05-11 提名，2026-08-07 参议院确认，任期至 2031-08-02",
+          "ncua.gov 新闻稿 2026-08-24"
+        ],
+        [
+          "ok",
+          "NCUA 领导层页仍列 John Crews 为 Chairman（检索 2026-12-01）",
+          "ncua.gov/about/leadership"
+        ],
+        [
+          "ok",
+          "CFPB 局长与 NCUA 主席均为 FSOC 投票成员",
+          "财政部 FSOC 成员页"
+        ]
+      ]
+    },
+    {
+      "id": "FHFA",
+      "tier": 2,
+      "x": 1755,
+      "kind": "ministry",
+      "tag": "FHFA",
+      "title": "联邦住房金融局",
+      "lines": [
+        "2008 年《住房与经济恢复法》（HERA）设立",
+        "监管房利美、房地美与联邦住房贷款银行体系",
+        "局长 William J. Pulte 于 2025-03-14 宣誓就职"
+      ],
+      "verified": [
+        [
+          "ok",
+          "FHFA 由 2008 年 HERA（Public Law 110-289）设立，监管两房与联邦住房贷款银行",
+          "fhfa.gov / HERA"
+        ],
+        [
+          "ok",
+          "William J. Pulte 于 2025-03-14 宣誓就任局长，职责覆盖 Fannie Mae、Freddie Mac 与联邦住房贷款银行",
+          "fhfa.gov/about/leadership/william-j-pulte"
+        ],
+        [
+          "ok",
+          "FHFA《2026 年度绩效与问责报告》（2026-11-16 发布）载明：该局在 2026 财年仍同时作为两房的监管者与接管人，并监管联邦住房贷款银行体系",
+          "fhfa.gov PAR 2026"
+        ]
+      ]
+    },
+    {
+      "id": "STATE_REG",
+      "tier": 2,
+      "x": 1970,
+      "kind": "local",
+      "tag": "STATE · 州监管",
+      "title": "州银行、保险与证券监管",
+      "lines": [
+        "银行实行联邦—州双轨特许与监管",
+        "保险原则上由州监管（麦卡伦—弗格森法框架）",
+        "州证券监管机构通过 NASAA 协调；并有代表进入 FSOC（非投票）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "美国实行双轨银行体系：国民银行由 OCC 特许，州银行由各州银行监管部门特许，并可选择是否成为联储成员、是否由 FDIC 保险（绝大多数参保）",
+          "OCC / FDIC / 联储官方说明"
+        ],
+        [
+          "ok",
+          "《麦卡伦—弗格森法》（15 U.S.C. §§ 1011–1015）确立保险业以州监管为原则的框架",
+          "uscode.house.gov"
+        ],
+        [
+          "ok",
+          "FSOC 五名非投票成员中包括由同业推选的州保险、州银行与州证券监管代表（两年任期）",
+          "财政部 FSOC 成员页"
+        ]
+      ]
+    },
+    {
+      "id": "DOJ_EBSA",
+      "tier": 2,
+      "x": 2185,
+      "kind": "ministry",
+      "tag": "DOJ · EBSA",
+      "title": "司法部与劳工部 EBSA",
+      "lines": [
+        "司法部：刑事与民事执法协同，不是审慎监管机关",
+        "劳工部雇员福利安全司（EBSA）执行 ERISA",
+        "养老金、401(k) 等雇员福利计划的信托与披露监管"
+      ],
+      "verified": [
+        [
+          "ok",
+          "司法部可通过刑事起诉与民事执法参与证券、银行与制裁案件，但不是银行或证券市场的日常审慎监管者",
+          "justice.gov（职能界定）；本图不作审慎监管机关处理"
+        ],
+        [
+          "ok",
+          "劳工部雇员福利安全司（EBSA）负责《雇员退休收入保障法》（ERISA）下多数雇员福利计划的管理与执法",
+          "dol.gov/agencies/ebsa"
+        ]
+      ]
+    },
+    {
+      "id": "PAYMENTS",
+      "tier": 3,
+      "x": 250,
+      "kind": "intermediary",
+      "tag": "Fedwire · CHIPS · NSS",
+      "title": "大额支付与结算系统",
+      "lines": [
+        "Fedwire Funds / Securities：由联邦储备银行运营",
+        "全国结算服务（NSS）：联储多边轧差结算",
+        "CHIPS：清算所支付公司运营的私营大额美元系统"
+      ],
+      "verified": [
+        [
+          "ok",
+          "Fedwire Funds Service 与 Fedwire Securities Service 由联邦储备银行运营",
+          "federalreserve.gov 支付系统 / FRBservices"
+        ],
+        [
+          "ok",
+          "National Settlement Service（NSS）由联储提供，用于合格结算安排的多边轧差结算",
+          "FRBservices.org NSS"
+        ],
+        [
+          "ok",
+          "CHIPS 由 The Clearing House Payments Company 运营，是主要的私营美元大额支付系统，并与联储结算安排衔接",
+          "theclearinghouse.org / 联储支付文献"
+        ]
+      ]
+    },
+    {
+      "id": "DEALERS",
+      "tier": 3,
+      "x": 465,
+      "kind": "intermediary",
+      "tag": "PRIMARY DEALERS",
+      "title": "一级交易商（作为一类）",
+      "lines": [
+        "与纽约联储进行公开市场操作的交易对手群体",
+        "在国债发行与二级市场中介中具有制度性角色",
+        "具体名单以纽约联储公布为准，本图不罗列商号"
+      ],
+      "verified": [
+        [
+          "ok",
+          "一级交易商是与纽约联邦储备银行公开市场交易台进行交易的对手方；现名单由纽约联储公布并更新",
+          "newyorkfed.org Primary Dealers"
+        ],
+        [
+          "ok",
+          "本图仅将其作为制度类别展示，不另行开列未经逐条核对的商号名单",
+          "编制说明"
+        ]
+      ]
+    },
+    {
+      "id": "FINRA_MSRB",
+      "tier": 3,
+      "x": 680,
+      "kind": "intermediary",
+      "tag": "FINRA · MSRB",
+      "title": "FINRA 与市政证券规则制定委员会",
+      "lines": [
+        "FINRA：经纪自营商自律组织，受 SEC 监督",
+        "MSRB：为市政证券中介制定规则，执法多由 FINRA 与银行监管者执行",
+        "二者均不是政府机关，但行使法定框架下的自律职能"
+      ],
+      "verified": [
+        [
+          "ok",
+          "FINRA 是受 SEC 监督的自律组织，负责注册经纪商的规则制定、检查与纪律处分",
+          "finra.org / sec.gov"
+        ],
+        [
+          "ok",
+          "MSRB 依据《证券交易法》第15B 条设立，为市政证券活动制定规则；检查与执法主要由 FINRA 及银行监管机构承担",
+          "msrb.org"
+        ]
+      ]
+    },
+    {
+      "id": "DTCC",
+      "tier": 3,
+      "x": 895,
+      "kind": "intermediary",
+      "tag": "DTCC",
+      "title": "存托信托与清算公司",
+      "lines": [
+        "主要子公司：DTC（存托）、NSCC（股票等清算）、FICC（固定收益）",
+        "为美国证券与部分国债、回购提供清算结算与存管",
+        "相关清算机构受 SEC 等注册与系统重要性框架约束"
+      ],
+      "verified": [
+        [
+          "ok",
+          "DTCC 集团运营 DTC、NSCC 与 FICC 等，提供证券存管、中央对手方清算与结算服务",
+          "dtcc.com"
+        ],
+        [
+          "ok",
+          "NSCC、DTC、FICC 等为在 SEC 注册的清算机构，并在金融稳定框架下被视为重要市场基础设施",
+          "dtcc.com / sec.gov"
+        ]
+      ]
+    },
+    {
+      "id": "OPT_DCO",
+      "tier": 3,
+      "x": 1110,
+      "kind": "intermediary",
+      "tag": "OPTIONS-CC · DCO",
+      "title": "期权清算公司与主要衍生品清算机构",
+      "lines": [
+        {
+          "t": "期权清算公司（Options Clearing Corporation）勿与货币监理署 OCC 混淆",
+          "red": true
+        },
+        "为上市期权等提供中央对手方清算",
+        "CME 清算等主要 DCO 由 CFTC 注册监管"
+      ],
+      "verified": [
+        [
+          "ok",
+          "Options Clearing Corporation 是美国上市期权的中央对手方清算机构，与货币监理署（OCC）不是同一机构",
+          "theocc.com（清算公司官网）"
+        ],
+        [
+          "ok",
+          "衍生品清算组织（DCO）须在 CFTC 注册并接受其监管；CME Clearing 等为主要注册 DCO",
+          "cftc.gov DCO"
+        ]
+      ]
+    },
+    {
+      "id": "SIPC",
+      "tier": 3,
+      "x": 1325,
+      "kind": "intermediary",
+      "tag": "SIPC",
+      "title": "证券投资者保护公司",
+      "lines": [
+        "依据 1970 年《证券投资者保护法》设立",
+        "在会员经纪商失败时保护符合条件的客户资产",
+        "现金与证券合计最高 50 万美元，其中现金最高 25 万美元"
+      ],
+      "data": [
+        "保护上限：合计 50 万美元（现金不超过 25 万美元）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "SIPC 依据 Securities Investor Protection Act of 1970 设立，保护会员经纪商客户的符合条件现金与证券",
+          "sipc.org"
+        ],
+        [
+          "ok",
+          "对每一合格客户的保护上限为 50 万美元，其中现金部分最高 25 万美元",
+          "sipc.org/for-investors/what-sipc-protects（检索 2026-12-01）"
+        ]
+      ]
+    },
+    {
+      "id": "FHLB",
+      "tier": 3,
+      "x": 1540,
+      "kind": "intermediary",
+      "tag": "FHLB",
+      "title": "联邦住房贷款银行体系",
+      "lines": [
+        "由地区性联邦住房贷款银行组成的合作体系",
+        "向成员机构提供预付款等流动性，支持住房金融",
+        "由 FHFA 进行安全稳健与住房使命监管（非接管对象）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "联邦住房贷款银行体系由 FHFA 监管；FHFA 2026 年绩效与问责报告将其作为该局监管职责的一部分",
+          "fhfa.gov PAR 2026 / fhfa.gov"
+        ],
+        [
+          "ok",
+          "FHLBank 向成员（银行、信用社、保险公司等）提供预付款等产品，是住房金融与流动性的重要基础设施，但与两房的接管地位不同",
+          "fhfa.gov / FHLBank 体系说明"
+        ]
+      ]
+    },
+    {
+      "id": "GSE",
+      "tier": 3,
+      "x": 1755,
+      "kind": "intermediary",
+      "tag": "FANNIE · FREDDIE",
+      "title": "房利美与房地美",
+      "lines": [
+        "2008-09-06 起由 FHFA 依法接管（conservatorship）",
+        "2026 财年官方报告仍将其表述为继续处于接管",
+        "财政部通过优先股购买协议（SPSPA）提供支持安排"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2008-09-06，FHFA 在两房董事会同意下将其置于接管；次日与财政部公布安排",
+          "fhfa.gov/conservatorship"
+        ],
+        [
+          "ok",
+          "FHFA《2026 年度绩效与问责报告》（2026-11-16）写明该局在 2026 财年仍是两房的监管者与接管人——本图不以私有化或退出接管为既成事实",
+          "fhfa.gov PAR 2026"
+        ],
+        [
+          "ok",
+          "财政部与两房签有 Senior Preferred Stock Purchase Agreements（2008-09-07 起，其后修订）",
+          "fhfa.gov conservatorship / 财政部"
+        ]
+      ]
+    },
+    {
+      "id": "BANKS",
+      "tier": 4,
+      "x": 250,
+      "kind": "outcome",
+      "tag": "BHC · BANKS",
+      "title": "银行控股公司与银行",
+      "lines": [
+        "国民银行、州成员与非成员银行，以及银行控股公司",
+        "接受联储、货币监理署、FDIC 及州监管的分权监管",
+        "可通过贴现窗口、常设回购与 FHLB 预付款获取流动性"
+      ],
+      "verified": [
+        [
+          "ok",
+          "银行控股公司主要由美联储依据《银行控股公司法》等监管；国民银行由 OCC 监管；州非成员银行多由 FDIC 与州监管当局共同监管",
+          "federalreserve.gov / occ.gov / fdic.gov"
+        ]
+      ]
+    },
+    {
+      "id": "BDS",
+      "tier": 4,
+      "x": 465,
+      "kind": "outcome",
+      "tag": "BROKER-DEALERS",
+      "title": "经纪自营商",
+      "lines": [
+        "在 SEC 注册，并通常加入 FINRA 与 SIPC",
+        "从事证券经纪、做市与自营，连接发行与交易",
+        "客户资产保护依赖托管规则、清算安排与 SIPC"
+      ],
+      "verified": [
+        [
+          "ok",
+          "证券经纪自营商一般须根据《证券交易法》在 SEC 注册，并成为 FINRA 等自律组织会员；多数为 SIPC 会员",
+          "sec.gov / finra.org / sipc.org"
+        ]
+      ]
+    },
+    {
+      "id": "FUNDS",
+      "tier": 4,
+      "x": 680,
+      "kind": "outcome",
+      "tag": "FUNDS · MMF",
+      "title": "投资公司与货币市场基金",
+      "lines": [
+        "共同基金、ETF 等受 1940 年《投资公司法》约束",
+        "货币市场基金是短端流动性与国债、回购市场的重要持有者",
+        "本图不评述具体产品收益或规模排名"
+      ],
+      "verified": [
+        [
+          "ok",
+          "投资公司（含共同基金与许多 ETF）主要受 Investment Company Act of 1940 及 SEC 规则约束",
+          "sec.gov"
+        ],
+        [
+          "ok",
+          "货币市场基金是 ON RRP 与短端国债、回购市场的重要参与者（制度角色，不以某一时点规模为断言）",
+          "纽约联储 ON RRP 说明 / SEC 货币基金规则"
+        ]
+      ]
+    },
+    {
+      "id": "INS",
+      "tier": 4,
+      "x": 895,
+      "kind": "outcome",
+      "tag": "INSURANCE",
+      "title": "保险公司（州监管为主）",
+      "lines": [
+        "保险特许、偿付能力与市场行为主要由各州保险监督官负责",
+        "联邦层面有 FIO（财政部）监测，以及 FSOC 保险专家席位",
+        "本图不设「全国统一保险监管机构」节点"
+      ],
+      "verified": [
+        [
+          "ok",
+          "美国保险业在《麦卡伦—弗格森法》框架下以州监管为主",
+          "15 U.S.C. §§ 1011–1015"
+        ],
+        [
+          "ok",
+          "财政部联邦保险办公室（FIO）负责监测保险业并在国际场合代表，但不是全行业的统一审慎监管者",
+          "home.treasury.gov FIO"
+        ]
+      ]
+    },
+    {
+      "id": "PENSIONS",
+      "tier": 4,
+      "x": 1110,
+      "kind": "outcome",
+      "tag": "PENSIONS · 401(k)",
+      "title": "养老金与 401(k)",
+      "lines": [
+        "私人部门雇员福利计划主要受 ERISA 约束",
+        "劳工部 EBSA 负责多数计划的信托、披露与执法",
+        "公共养老金另受州与地方法律约束，本图不作合并监管表述"
+      ],
+      "verified": [
+        [
+          "ok",
+          "ERISA 为私人部门雇员福利计划设定信托、披露与报告等标准，主要由劳工部 EBSA 执行",
+          "dol.gov/agencies/ebsa"
+        ]
+      ]
+    },
+    {
+      "id": "ISSUERS",
+      "tier": 4,
+      "x": 1325,
+      "kind": "outcome",
+      "tag": "PUBLIC COMPANIES",
+      "title": "上市公司",
+      "lines": [
+        "受证券发行、持续披露与公司治理规则约束",
+        "会计监督通过 PCAOB（SEC 监督）作用于审计师",
+        "股权交易还受交易所规则与波动调节机制约束"
+      ],
+      "verified": [
+        [
+          "ok",
+          "公开发行与上市交易公司受 1933 年《证券法》、1934 年《证券交易法》及 SEC、交易所规则约束",
+          "sec.gov"
+        ],
+        [
+          "ok",
+          "PCAOB 监督公开发行公司审计师，并受 SEC 监督",
+          "pcaobus.org"
+        ]
+      ]
+    },
+    {
+      "id": "TSYMKT",
+      "tier": 4,
+      "x": 1540,
+      "kind": "outcome",
+      "tag": "TREASURY MARKET",
+      "title": "国债市场",
+      "lines": [
+        "财政部发行、财政局结算；一级交易商与广泛投资者参与",
+        "FICC 等为部分国债与回购提供清算",
+        "短端利率走廊与回购便利影响市场中介与融资条件"
+      ],
+      "verified": [
+        [
+          "ok",
+          "美国国债由财政部发行，相关发行与财政代理安排通过财政局与联储体系执行",
+          "Treasury Fiscal Service / 纽约联储"
+        ],
+        [
+          "ok",
+          "FICC 为国债与回购等固定收益交易提供清算服务",
+          "dtcc.com FICC"
+        ]
+      ]
+    },
+    {
+      "id": "DERIV",
+      "tier": 4,
+      "x": 1755,
+      "kind": "outcome",
+      "tag": "DERIVATIVES",
+      "title": "衍生品终端用户与市场",
+      "lines": [
+        "期货、期权与互换的终端用户、中介与交易场所",
+        "上市期权多经期权清算公司清算；期货等多经注册 DCO",
+        "SEC 与 CFTC 按产品与场所划分管辖权，本图不作产品推荐"
+      ],
+      "verified": [
+        [
+          "ok",
+          "CFTC 监管商品期货、多数互换及有关交易场所与 DCO；SEC 对证券型衍生品及上市期权等有管辖权",
+          "cftc.gov / sec.gov"
+        ]
+      ]
+    },
+    {
+      "id": "LIQ",
+      "tier": 5,
+      "x": 250,
+      "kind": "intermediary",
+      "tag": "STANDING TOOLS",
+      "title": "贴现窗口与常设利率走廊",
+      "lines": [
+        "贴现窗口（一级信贷等）为常设最后贷款人工具",
+        "常设回购便利（SRF）与隔夜逆回购（ON RRP）为常设安排",
+        "准备金余额利率（IORB）是实施货币政策的关键利率"
+      ],
+      "data": [
+        "IORB 3.90%，SRF 4.00%，ON RRP 3.75%（2026-10-29 起）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "贴现窗口是联储常设流动性工具；2026-10-28 实施说明将一级信贷利率维持在 4.0%，自 2026-10-29 生效",
+          "federalreserve.gov monetary20261028a1"
+        ],
+        [
+          "ok",
+          "常设隔夜回购（SRF）与常设隔夜逆回购（ON RRP）由 FOMC 在实施说明中持续授权，属于常设操作框架，而非一次性紧急设施",
+          "federalreserve.gov 实施说明；newyorkfed.org SRF/ON RRP FAQ"
+        ],
+        [
+          "ok",
+          "2026-10-28 实施说明：IORB 3.90%；常设隔夜回购利率 4.0%；ON RRP 报价利率 3.75%、单一对手方每日限额 1,600 亿美元；联邦基金目标区间 3-3/4% 至 4%。下一例会为 2026-12-08 至 09，检索日 2026-12-01 未见其后新的实施说明",
+          "federalreserve.gov monetary20261028a1 与 FOMC 日历"
+        ]
+      ]
+    },
+    {
+      "id": "EMERGENCY",
+      "tier": 5,
+      "x": 465,
+      "kind": "intermediary",
+      "tag": "13(3) · ESF",
+      "title": "第13(3)条紧急授权与外汇稳定基金",
+      "lines": [
+        "《联邦储备法》第13(3)条：异常紧急情形下的广泛紧急贷款授权",
+        "须满足法定条件并经财政部事先批准；本图不声称其正在启用",
+        "BTFP 已于 2024-03-11 停止发放新贷款；ESF 为由财政部长管理的法定基金"
+      ],
+      "verified": [
+        [
+          "ok",
+          "Federal Reserve Act §13(3)（12 U.S.C. § 343）允许理事会在“unusual and exigent circumstances”下授权储备银行向广泛计划的参与者放贷，并受抵押、偿付能力、财政部事先批准等限制",
+          "federalreserve.gov Section 13 / 12 U.S.C. § 343"
+        ],
+        [
+          "ok",
+          "银行定期融资计划（BTFP）按原定安排于 2024-03-11 停止发放新贷款",
+          "federalreserve.gov/financial-stability/bank-term-funding-program.htm 及 2024-01-24 新闻稿"
+        ],
+        [
+          "ok",
+          "ESF 依据 1934 年《黄金储备法》（其后修正），可在法定范围内用于外汇与相关信用操作；须经财政部长明确授权",
+          "home.treasury.gov ESF"
+        ],
+        [
+          "ok",
+          "本节点描述法律授权与已结束设施的状态，不构成对任何紧急便利正在启用的判断",
+          "编制说明"
+        ]
+      ]
+    },
+    {
+      "id": "RESOLVE",
+      "tier": 5,
+      "x": 680,
+      "kind": "intermediary",
+      "tag": "DIF · OLA",
+      "title": "存款保险与有序清算",
+      "lines": [
+        "DIF 支持标准存款保险（SMDIA 25 万美元）",
+        "《联邦存款保险法》系统性风险例外须满足法定程序",
+        "《多德—弗兰克法》第二编：对覆盖金融公司的有序清算（OLA）"
+      ],
+      "data": [
+        "存款保险标准上限 25 万美元"
+      ],
+      "verified": [
+        [
+          "ok",
+          "FDIC 存款保险由存款保险基金（DIF）支持；SMDIA 为 25 万美元",
+          "fdic.gov"
+        ],
+        [
+          "ok",
+          "FDI Act 系统性风险例外见 12 U.S.C. § 1823(c)(4)(G)，须经法定程序，不是自动、日常工具",
+          "uscode.house.gov"
+        ],
+        [
+          "ok",
+          "Dodd-Frank Title II（12 U.S.C. § 5381 及以下）授权在认定威胁金融稳定等条件下对覆盖金融公司实施有序清算，FDIC 为接收人",
+          "fdic.gov Title II 概述 / uscode.house.gov"
+        ]
+      ]
+    },
+    {
+      "id": "MKTSTAB",
+      "tier": 5,
+      "x": 895,
+      "kind": "intermediary",
+      "tag": "CCAR · LULD",
+      "title": "压力测试与市场波动机制",
+      "lines": [
+        "联储对大型银行实施资本规划与压力测试（含 CCAR / DFAST 框架）",
+        "个股 Limit Up–Limit Down（LULD）限制异常成交价格",
+        "市场范围熔断：标普500 较前收跌 7%、13%、20%"
+      ],
+      "data": [
+        "市场熔断阈值：Level 1/2/3 = 7% / 13% / 20%（标普500）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "联储对大型银行控股公司等实施资本规划与压力测试（CCAR 及 Dodd-Frank Act 压力测试相关规则）",
+          "federalreserve.gov 监督与压力测试页面"
+        ],
+        [
+          "ok",
+          "市场范围熔断以标普500 相对前一交易日收盘的跌幅衡量，阈值分别为 7%、13% 与 20%；1、2 级在 15:25 前触发一般暂停 15 分钟，3 级全天任何时间触发则当日停止交易",
+          "investor.gov Stock Market Circuit Breakers（SEC 投资者教育站点）"
+        ],
+        [
+          "ok",
+          "LULD 为个股价格区间机制：以近五分钟均价为参考设定价格带，触及后若未在约 15 秒内回到区间则暂停约 5 分钟；具体百分比因股票档位而异",
+          "investor.gov 同上"
+        ]
+      ]
+    },
+    {
+      "id": "MAP_CREDIT",
+      "tier": 5,
+      "x": 1110,
+      "kind": "spec",
+      "tag": "作者推演",
+      "num": "01",
+      "title": "银行信贷与准备金传导",
+      "lines": [
+        "利率走廊、准备金与贴现窗口影响银行负债成本与信贷条件",
+        "压力测试与资本要求约束风险加权资产扩张",
+        "存款保险影响负债结构与挤兑缓冲——非收益预测"
+      ],
+      "verified": [
+        [
+          "approx",
+          "作者对政策工具向银行信贷传导的示意映射，非官方表述，不构成投资或监管建议",
+          "—"
+        ]
+      ]
+    },
+    {
+      "id": "MAP_TSY",
+      "tier": 5,
+      "x": 1325,
+      "kind": "spec",
+      "tag": "作者推演",
+      "num": "02",
+      "title": "国债市场运行与中介",
+      "lines": [
+        "ON RRP、常设回购与一级交易商影响短端融资与做市",
+        "财政发行节奏与清算安排影响中介能力",
+        "第13(3)条与 ESF 仅为法定回止，不表示正在动用"
+      ],
+      "verified": [
+        [
+          "approx",
+          "作者对国债市场中介与短端利率传导的示意映射，非官方表述，不构成投资或监管建议",
+          "—"
+        ]
+      ]
+    },
+    {
+      "id": "MAP_RISK",
+      "tier": 5,
+      "x": 1540,
+      "kind": "spec",
+      "tag": "作者推演",
+      "num": "03",
+      "title": "风险资产与市场功能",
+      "lines": [
+        "LULD 与市场熔断约束交易中断与价格发现节奏",
+        "清算会员与中央对手方影响尾部风险分担",
+        "紧急授权是法律框架而非当前干预承诺"
+      ],
+      "verified": [
+        [
+          "approx",
+          "作者对市场功能与风险资产交易机制的示意映射，非官方表述，不构成投资建议或个股判断",
+          "—"
+        ]
+      ]
+    },
+    {
+      "id": "MAP_HH",
+      "tier": 5,
+      "x": 1755,
+      "kind": "spec",
+      "tag": "作者推演",
+      "num": "04",
+      "title": "家庭金融与信贷条件",
+      "lines": [
+        "政策利率与银行信贷条件传导至住房、消费与就业收入",
+        "存款保险与消费者保护影响家庭资产负债表安全感",
+        "养老金与 401(k) 连接资本市场，但不等于收益保障"
+      ],
+      "verified": [
+        [
+          "approx",
+          "作者对家庭金融条件传导的示意映射，非官方表述，不构成投资、理财或政策建议",
+          "—"
+        ]
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "f": "CONGRESS",
+      "t": "FSOC",
+      "l": "法定设立（Dodd-Frank §111）",
+      "ty": "top",
+      "s": "b@0.85",
+      "e": "t@0.15",
+      "via": [
+        [
+          "v",
+          215
+        ],
+        [
+          "h",
+          1540
+        ]
+      ],
+      "lx": 1080,
+      "ly": 228
+    },
+    {
+      "f": "CONGRESS",
+      "t": "FED",
+      "l": "联邦储备法授权（保持独立）",
+      "ty": "top",
+      "s": "b@0.12",
+      "e": "t@0.35",
+      "via": [
+        [
+          "v",
+          235
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 300,
+      "ly": 250
+    },
+    {
+      "f": "CONGRESS",
+      "t": "WARSH",
+      "l": "参议院确认与监督",
+      "ty": "top",
+      "s": "b@0.2",
+      "e": "t@0.75",
+      "via": [
+        [
+          "v",
+          255
+        ],
+        [
+          "h",
+          300
+        ]
+      ],
+      "lx": 360,
+      "ly": 268
+    },
+    {
+      "f": "CONGRESS",
+      "t": "BESSENT",
+      "l": "参议院确认与监督",
+      "ty": "admin",
+      "s": "b@0.55",
+      "e": "t@0.45",
+      "lt": 0.45
+    },
+    {
+      "f": "CONGRESS",
+      "t": "ATKINS",
+      "l": "参议院确认与监督",
+      "ty": "top",
+      "s": "b@0.7",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          248
+        ],
+        [
+          "h",
+          680
+        ]
+      ],
+      "lx": 620,
+      "ly": 260
+    },
+    {
+      "f": "POTUS",
+      "t": "WARSH",
+      "l": "提名（联储独立）",
+      "ty": "admin",
+      "s": "b@0.05",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          300
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 760,
+      "ly": 312
+    },
+    {
+      "f": "POTUS",
+      "t": "BESSENT",
+      "l": "提名并任命",
+      "ty": "admin",
+      "s": "b@0.15",
+      "e": "t@0.6",
+      "via": [
+        [
+          "v",
+          285
+        ],
+        [
+          "h",
+          465
+        ]
+      ],
+      "lx": 820,
+      "ly": 296
+    },
+    {
+      "f": "POTUS",
+      "t": "ATKINS",
+      "l": "提名",
+      "ty": "admin",
+      "s": "b@0.25",
+      "e": "t@0.7",
+      "via": [
+        [
+          "v",
+          272
+        ],
+        [
+          "h",
+          680
+        ]
+      ],
+      "lx": 900,
+      "ly": 282
+    },
+    {
+      "f": "POTUS",
+      "t": "SELIG",
+      "l": "提名",
+      "ty": "admin",
+      "s": "b@0.4",
+      "e": "t@0.6",
+      "lt": 0.5
+    },
+    {
+      "f": "POTUS",
+      "t": "HILL",
+      "l": "提名",
+      "ty": "admin",
+      "s": "b@0.55",
+      "e": "t@0.5",
+      "lt": 0.5
+    },
+    {
+      "f": "POTUS",
+      "t": "GOULD",
+      "l": "提名",
+      "ty": "admin",
+      "s": "b@0.8",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          250
+        ],
+        [
+          "h",
+          1325
+        ]
+      ],
+      "lx": 1240,
+      "ly": 262
+    },
+    {
+      "f": "BESSENT",
+      "t": "FSOC",
+      "l": "法定主席",
+      "ty": "top",
+      "s": "t@0.85",
+      "e": "b@0.35",
+      "via": [
+        [
+          "v",
+          230
+        ],
+        [
+          "h",
+          1540
+        ]
+      ],
+      "lx": 1100,
+      "ly": 238
+    },
+    {
+      "f": "WARSH",
+      "t": "FED",
+      "l": "主持理事会与 FOMC",
+      "ty": "admin",
+      "lt": 0.5
+    },
+    {
+      "f": "BESSENT",
+      "t": "TREASURY",
+      "l": "领导财政部",
+      "ty": "admin",
+      "lt": 0.5
+    },
+    {
+      "f": "ATKINS",
+      "t": "SEC",
+      "l": "主持委员会",
+      "ty": "admin",
+      "lt": 0.5
+    },
+    {
+      "f": "SELIG",
+      "t": "CFTC",
+      "l": "主持委员会",
+      "ty": "admin",
+      "lt": 0.5
+    },
+    {
+      "f": "HILL",
+      "t": "FDIC",
+      "l": "主持董事会",
+      "ty": "admin",
+      "lt": 0.5
+    },
+    {
+      "f": "GOULD",
+      "t": "OCC",
+      "l": "领导货币监理署",
+      "ty": "admin",
+      "lt": 0.5
+    },
+    {
+      "f": "TREASURY",
+      "t": "OCC",
+      "l": "行政隶属的独立局（非日常指挥）",
+      "ty": "top",
+      "s": "b@0.85",
+      "e": "t@0.2",
+      "via": [
+        [
+          "v",
+          905
+        ],
+        [
+          "h",
+          1325
+        ]
+      ],
+      "lx": 1020,
+      "ly": 916
+    },
+    {
+      "f": "FED",
+      "t": "BANKS",
+      "l": "审慎监管（含控股公司）",
+      "ty": "regulate",
+      "lt": 0.5
+    },
+    {
+      "f": "OCC",
+      "t": "BANKS",
+      "l": "国民银行与联邦储蓄协会",
+      "ty": "regulate",
+      "s": "b@0.25",
+      "e": "t@0.7",
+      "via": [
+        [
+          "v",
+          1195
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 700,
+      "ly": 1205
+    },
+    {
+      "f": "FDIC",
+      "t": "BANKS",
+      "l": "存款保险与部分州银行",
+      "ty": "regulate",
+      "s": "b@0.2",
+      "e": "t@0.85",
+      "via": [
+        [
+          "v",
+          1220
+        ],
+        [
+          "h",
+          280
+        ]
+      ],
+      "lx": 860,
+      "ly": 1230
+    },
+    {
+      "f": "STATE_REG",
+      "t": "INS",
+      "l": "州保险监管",
+      "ty": "regulate",
+      "s": "l",
+      "e": "r",
+      "via": [
+        [
+          "h",
+          1880
+        ],
+        [
+          "v",
+          1360
+        ],
+        [
+          "h",
+          995
+        ]
+      ],
+      "lx": 1520,
+      "ly": 1370
+    },
+    {
+      "f": "SEC",
+      "t": "BDS",
+      "l": "经纪自营商监管",
+      "ty": "regulate",
+      "s": "b@0.3",
+      "e": "t@0.6",
+      "via": [
+        [
+          "v",
+          1185
+        ],
+        [
+          "h",
+          465
+        ]
+      ],
+      "lx": 560,
+      "ly": 1194
+    },
+    {
+      "f": "SEC",
+      "t": "FUNDS",
+      "l": "投资公司与货币基金",
+      "ty": "regulate",
+      "lt": 0.45
+    },
+    {
+      "f": "SEC",
+      "t": "ISSUERS",
+      "l": "发行与持续披露",
+      "ty": "regulate",
+      "s": "b@0.85",
+      "e": "t@0.3",
+      "via": [
+        [
+          "v",
+          1210
+        ],
+        [
+          "h",
+          1325
+        ]
+      ],
+      "lx": 1080,
+      "ly": 1220
+    },
+    {
+      "f": "SEC",
+      "t": "FINRA_MSRB",
+      "l": "监督自律组织",
+      "ty": "regulate",
+      "lt": 0.5
+    },
+    {
+      "f": "CFTC",
+      "t": "OPT_DCO",
+      "l": "注册 DCO 监管",
+      "ty": "regulate",
+      "s": "b@0.5",
+      "e": "t@0.35",
+      "via": [
+        [
+          "v",
+          1175
+        ],
+        [
+          "h",
+          1110
+        ]
+      ],
+      "lx": 1000,
+      "ly": 1182
+    },
+    {
+      "f": "CFTC",
+      "t": "DERIV",
+      "l": "期货、互换与商品衍生品",
+      "ty": "regulate",
+      "s": "b@0.85",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          1270
+        ],
+        [
+          "h",
+          1755
+        ]
+      ],
+      "lx": 1480,
+      "ly": 1280
+    },
+    {
+      "f": "FHFA",
+      "t": "GSE",
+      "l": "法定接管人",
+      "ty": "equity",
+      "lt": 0.5
+    },
+    {
+      "f": "FHFA",
+      "t": "FHLB",
+      "l": "住房银行体系监管",
+      "ty": "regulate",
+      "lt": 0.5
+    },
+    {
+      "f": "DOJ_EBSA",
+      "t": "PENSIONS",
+      "l": "ERISA 与雇员福利计划",
+      "ty": "regulate",
+      "s": "l",
+      "e": "r",
+      "via": [
+        [
+          "h",
+          2020
+        ],
+        [
+          "v",
+          1390
+        ],
+        [
+          "h",
+          1210
+        ]
+      ],
+      "lx": 1700,
+      "ly": 1400
+    },
+    {
+      "f": "TREASURY",
+      "t": "TSYMKT",
+      "l": "国债发行与财政服务",
+      "ty": "fund",
+      "s": "b@0.2",
+      "e": "t@0.3",
+      "via": [
+        [
+          "v",
+          1288
+        ],
+        [
+          "h",
+          1540
+        ]
+      ],
+      "lx": 1180,
+      "ly": 1298
+    },
+    {
+      "f": "FED",
+      "t": "PAYMENTS",
+      "l": "运营 Fedwire 与 NSS",
+      "ty": "entrust",
+      "lt": 0.5
+    },
+    {
+      "f": "FED",
+      "t": "DEALERS",
+      "l": "纽约联储柜台与一级交易商",
+      "ty": "entrust",
+      "s": "r",
+      "e": "l",
+      "lt": 0.5
+    },
+    {
+      "f": "FED",
+      "t": "LIQ",
+      "l": "常设利率与流动性工具",
+      "ty": "fund",
+      "s": "b@0.15",
+      "e": "t@0.4",
+      "via": [
+        [
+          "v",
+          1170
+        ],
+        [
+          "h",
+          200
+        ],
+        [
+          "v",
+          1640
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 185,
+      "ly": 1500
+    },
+    {
+      "f": "TREASURY",
+      "t": "EMERGENCY",
+      "l": "管理外汇稳定基金",
+      "ty": "fund",
+      "s": "b@0.7",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          1168
+        ],
+        [
+          "h",
+          465
+        ]
+      ],
+      "lx": 400,
+      "ly": 1176
+    },
+    {
+      "f": "FDIC",
+      "t": "RESOLVE",
+      "l": "存款保险与有序清算",
+      "ty": "fund",
+      "s": "b@0.55",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          1260
+        ],
+        [
+          "h",
+          680
+        ]
+      ],
+      "lx": 860,
+      "ly": 1270
+    },
+    {
+      "f": "SEC",
+      "t": "MKTSTAB",
+      "l": "波动机制与交易暂停规则",
+      "ty": "regulate",
+      "s": "b@0.1",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          1268
+        ],
+        [
+          "h",
+          895
+        ]
+      ],
+      "lx": 800,
+      "ly": 1278
+    },
+    {
+      "f": "FINRA_MSRB",
+      "t": "BDS",
+      "l": "会员自律",
+      "ty": "regulate",
+      "s": "l",
+      "e": "r",
+      "lt": 0.5
+    },
+    {
+      "f": "DTCC",
+      "t": "BDS",
+      "l": "清算结算与存管",
+      "ty": "entrust",
+      "s": "l",
+      "e": "r",
+      "via": [
+        [
+          "h",
+          600
+        ],
+        [
+          "v",
+          1355
+        ],
+        [
+          "h",
+          565
+        ]
+      ],
+      "lx": 700,
+      "ly": 1346
+    },
+    {
+      "f": "DTCC",
+      "t": "TSYMKT",
+      "l": "FICC 国债与回购清算",
+      "ty": "entrust",
+      "s": "r",
+      "e": "l",
+      "via": [
+        [
+          "h",
+          1200
+        ],
+        [
+          "v",
+          1370
+        ],
+        [
+          "h",
+          1440
+        ]
+      ],
+      "lx": 1300,
+      "ly": 1380
+    },
+    {
+      "f": "OPT_DCO",
+      "t": "DERIV",
+      "l": "中央对手方清算",
+      "ty": "entrust",
+      "s": "r",
+      "e": "l",
+      "lt": 0.45
+    },
+    {
+      "f": "PAYMENTS",
+      "t": "BANKS",
+      "l": "大额支付与结算",
+      "ty": "entrust",
+      "s": "b@0.7",
+      "e": "t@0.3",
+      "lt": 0.4
+    },
+    {
+      "f": "SIPC",
+      "t": "BDS",
+      "l": "客户资产保护",
+      "ty": "fund",
+      "s": "b@0.2",
+      "e": "t@0.85",
+      "via": [
+        [
+          "v",
+          1200
+        ],
+        [
+          "h",
+          465
+        ]
+      ],
+      "lx": 780,
+      "ly": 1210
+    },
+    {
+      "f": "FHLB",
+      "t": "BANKS",
+      "l": "成员预付款流动性",
+      "ty": "fund",
+      "s": "b@0.2",
+      "e": "t@0.9",
+      "via": [
+        [
+          "v",
+          1298
+        ],
+        [
+          "h",
+          300
+        ]
+      ],
+      "lx": 1100,
+      "ly": 1308
+    },
+    {
+      "f": "GSE",
+      "t": "BANKS",
+      "l": "抵押贷款收购与证券化",
+      "ty": "entrust",
+      "s": "b@0.3",
+      "e": "t@0.95",
+      "via": [
+        [
+          "v",
+          1312
+        ],
+        [
+          "h",
+          320
+        ]
+      ],
+      "lx": 1240,
+      "ly": 1320
+    },
+    {
+      "f": "DEALERS",
+      "t": "TSYMKT",
+      "l": "国债市场中介",
+      "ty": "entrust",
+      "s": "b@0.7",
+      "e": "t@0.2",
+      "via": [
+        [
+          "v",
+          1238
+        ],
+        [
+          "h",
+          1540
+        ]
+      ],
+      "lx": 1080,
+      "ly": 1248
+    },
+    {
+      "f": "CFPB_NCUA",
+      "t": "BANKS",
+      "l": "消费者保护 / 信用社",
+      "ty": "regulate",
+      "s": "b@0.25",
+      "e": "t@0.8",
+      "via": [
+        [
+          "v",
+          1245
+        ],
+        [
+          "h",
+          270
+        ]
+      ],
+      "lx": 980,
+      "ly": 1255
+    },
+    {
+      "f": "LIQ",
+      "t": "MAP_CREDIT",
+      "l": "准备金与信贷条件",
+      "ty": "map",
+      "s": "r",
+      "e": "l",
+      "via": [
+        [
+          "h",
+          400
+        ],
+        [
+          "v",
+          1760
+        ],
+        [
+          "h",
+          1010
+        ]
+      ],
+      "lx": 820,
+      "ly": 1748
+    },
+    {
+      "f": "LIQ",
+      "t": "MAP_TSY",
+      "l": "回购与短端利率",
+      "ty": "map",
+      "s": "r",
+      "e": "l",
+      "via": [
+        [
+          "h",
+          420
+        ],
+        [
+          "v",
+          1780
+        ],
+        [
+          "h",
+          1225
+        ]
+      ],
+      "lx": 900,
+      "ly": 1770
+    },
+    {
+      "f": "EMERGENCY",
+      "t": "MAP_TSY",
+      "l": "法定回止（非声称在用）",
+      "ty": "map",
+      "lt": 0.5
+    },
+    {
+      "f": "EMERGENCY",
+      "t": "MAP_RISK",
+      "l": "紧急流动性法律框架",
+      "ty": "map",
+      "s": "r",
+      "e": "l",
+      "via": [
+        [
+          "h",
+          700
+        ],
+        [
+          "v",
+          1800
+        ],
+        [
+          "h",
+          1440
+        ]
+      ],
+      "lx": 1180,
+      "ly": 1788
+    },
+    {
+      "f": "RESOLVE",
+      "t": "MAP_CREDIT",
+      "l": "信心与银行负债结构",
+      "ty": "map",
+      "s": "r",
+      "e": "l",
+      "lt": 0.5
+    },
+    {
+      "f": "RESOLVE",
+      "t": "MAP_HH",
+      "l": "存款保护与家庭金融",
+      "ty": "map",
+      "s": "r",
+      "e": "l",
+      "via": [
+        [
+          "h",
+          1000
+        ],
+        [
+          "v",
+          1815
+        ],
+        [
+          "h",
+          1655
+        ]
+      ],
+      "lx": 1400,
+      "ly": 1805
+    },
+    {
+      "f": "MKTSTAB",
+      "t": "MAP_RISK",
+      "l": "交易中断与波动约束",
+      "ty": "map",
+      "s": "r",
+      "e": "l",
+      "lt": 0.5
+    },
+    {
+      "f": "MKTSTAB",
+      "t": "MAP_CREDIT",
+      "l": "资本要求与信贷供给",
+      "ty": "map",
+      "s": "b@0.3",
+      "e": "t@0.7",
+      "lt": 0.4
+    }
+  ]
+};
+
+const byIdAll = Object.fromEntries(G.nodes.map(n=>[n.id,n]));
+
+// ---------- 核验数据总表 ----------
+const DATA = [
+  [
+    "人事",
+    "唐纳德·J·特朗普就任第47任总统",
+    "2025-01-20 起",
+    "White House / USAGov（检索 2026-12-01）",
+    "ok"
+  ],
+  [
+    "人事",
+    "斯科特·贝森特宣誓就任第79任财政部长",
+    "2025-01-28 起",
+    "财政部新闻稿 sb0001；官员页 2026-12-01 仍在任",
+    "ok"
+  ],
+  [
+    "人事",
+    "凯文·沃什宣誓就任美联储理事会主席与理事；FOMC 同日推选其为委员会主席。主席任期至 2030-05-21",
+    "2026-05-22 起",
+    "federalreserve.gov 新闻稿 other20260522a 及简历页",
+    "ok"
+  ],
+  [
+    "人事",
+    "菲利普·N·杰斐逊任美联储副主席（四年任期）",
+    "2023-09-13 起",
+    "federalreserve.gov Jefferson 简历页（检索 2026-12-01）",
+    "ok"
+  ],
+  [
+    "人事",
+    "保罗·S·阿特金斯宣誓就任第34任 SEC 主席；委员页载任期至 2031",
+    "2025-04-21 起",
+    "sec.gov 新闻稿 2025-68；委员页（更新 2026-10-03）",
+    "ok"
+  ],
+  [
+    "人事",
+    "迈克尔·S·塞利格宣誓就任第16任 CFTC 主席",
+    "2025-12-22 起",
+    "cftc.gov 主席页（检索 2026-12-01）",
+    "ok"
+  ],
+  [
+    "人事",
+    "特拉维斯·希尔宣誓就任第23任 FDIC 董事长（此前自 2025-01-20 起为代理董事长）",
+    "2026-01-13 起",
+    "fdic.gov 新闻稿；董事会页（更新 2026-10-26）",
+    "ok"
+  ],
+  [
+    "人事",
+    "乔纳森·V·古尔德就任第32任货币监理官",
+    "2025-07-15 起",
+    "occ.gov 新闻稿 2025-70；领导层页 2026-12-01",
+    "ok"
+  ],
+  [
+    "人事",
+    "威廉·J·普尔特宣誓就任 FHFA 局长",
+    "2025-03-14 起",
+    "fhfa.gov 局长页（检索 2026-12-01）",
+    "ok"
+  ],
+  [
+    "人事",
+    "马克·帕奥莱塔任 CFPB 代理局长",
+    "2026-08-01 起",
+    "consumerfinance.gov About the Director",
+    "ok"
+  ],
+  [
+    "人事",
+    "约翰·克鲁斯宣誓就任第14任 NCUA 主席，任期至 2031-08-02",
+    "2026-08-24 起",
+    "ncua.gov 新闻稿 2026-08-24；领导层页",
+    "ok"
+  ],
+  [
+    "制度",
+    "FSOC 由 Dodd-Frank §111（12 U.S.C. § 5321）设立，财政部长为法定主席；10 名投票成员、5 名非投票成员",
+    "法定",
+    "uscode.house.gov；财政部 Council Members 页",
+    "ok"
+  ],
+  [
+    "制度",
+    "独立保险专家成员：2026 年公开会议材料未列出现任姓名，本表不填写姓名",
+    "检索 2026-12-01",
+    "财政部 FSOC 2026 年会议纪要 / 成员页",
+    "ok"
+  ],
+  [
+    "制度",
+    "美联储理事会最多七名理事，由总统提名、参议院确认；主席任期四年，与十四年理事任期分离",
+    "法定",
+    "federalreserve.gov 理事会说明",
+    "ok"
+  ],
+  [
+    "制度",
+    "OCC 为财政部属独立局，监管国民银行与联邦储蓄协会；与期权清算公司（Options Clearing Corporation）不是同一机构",
+    "法定 / 编制标注",
+    "occ.gov；theocc.com",
+    "ok"
+  ],
+  [
+    "制度",
+    "房利美与房地美自 2008-09-06 起由 FHFA 接管；FHFA 2026 财年绩效与问责报告仍将其作为接管对象",
+    "2026 财年（报告 2026-11-16）",
+    "fhfa.gov PAR 2026；fhfa.gov/conservatorship",
+    "ok"
+  ],
+  [
+    "工具",
+    "贴现窗口为常设工具。2026-10-28 实施说明：一级信贷利率 4.00%，自 2026-10-29 生效",
+    "2026-10-29 起，直至另有指示",
+    "federalreserve.gov monetary20261028a1",
+    "ok"
+  ],
+  [
+    "工具",
+    "IORB 3.90%；常设隔夜回购（SRF）4.00%；ON RRP 3.75%，单一对手方每日限额 1,600 亿美元；联邦基金目标区间 3.75%—4%。下一例会 2026-12-08 至 09",
+    "2026-10-29 起，检索 2026-12-01 未见更新的实施说明",
+    "federalreserve.gov 实施说明与 FOMC 日历",
+    "ok"
+  ],
+  [
+    "工具",
+    "《联邦储备法》第13(3)条（12 U.S.C. § 343）为异常紧急情形下的法定授权，须满足法定条件并经财政部事先批准；本表不声称其正在启用",
+    "法定授权（状态以官方为准）",
+    "federalreserve.gov Section 13",
+    "ok"
+  ],
+  [
+    "工具",
+    "银行定期融资计划（BTFP）于 2024-03-11 停止发放新贷款",
+    "2024-03-11 起停止新贷款",
+    "federalreserve.gov BTFP 页及 2024-01-24 新闻稿",
+    "ok"
+  ],
+  [
+    "工具",
+    "ESF 依据 1934 年《黄金储备法》（其后修正），操作须经财政部长明确授权",
+    "法定",
+    "home.treasury.gov ESF",
+    "ok"
+  ],
+  [
+    "保险",
+    "FDIC 标准最大存款保险金额（SMDIA）为每存款人、每家参保银行、每一所有权类别 25 万美元",
+    "现行法定标准（检索 2026-12-01）",
+    "fdic.gov Understanding Deposit Insurance",
+    "ok"
+  ],
+  [
+    "保险",
+    "SIPC 对会员经纪商合格客户的保护上限为现金与证券合计 50 万美元，其中现金最高 25 万美元",
+    "现行标准（检索 2026-12-01）",
+    "sipc.org/for-investors/what-sipc-protects",
+    "ok"
+  ],
+  [
+    "市场",
+    "市场范围熔断以标普500 相对前收的跌幅计，阈值 7%、13%、20%；LULD 为个股价格带机制",
+    "现行交易所 / SEC 投资者教育说明（检索 2026-12-01）",
+    "investor.gov Stock Market Circuit Breakers",
+    "ok"
+  ],
+  [
+    "制度",
+    "《多德—弗兰克法》第二编授权在法定条件下对覆盖金融公司实施有序清算（OLA），由 FDIC 担任接收人",
+    "法定",
+    "12 U.S.C. § 5381 及以下；fdic.gov Title II 概述",
+    "ok"
+  ]
+];
+
+// ---------- 渲染 ----------
+
+const svg = document.getElementById('svg');
+const NS = 'http://www.w3.org/2000/svg';
+const tooltip = document.getElementById('tooltip');
+const legendEl = document.getElementById('legend');
+const panel = document.getElementById('panel');
+const showLabels = document.getElementById('showLabels'), showData = document.getElementById('showData');
+let vb = {x:0,y:0,w:1,h:1}, hiddenTypes = new Set(), selected = null, query = '';
+// 图层开关：决策层（人事） / 第5层政策工具与传导 / 州监管与执法协同（隐藏后对应区域从画面与导出中移除）
+const hiddenLayers = new Set();
+const LAYERS = {people:{label:'决策层（人事）', test:n=>n.tier===1}, spec:{label:'第5层 政策工具与传导', test:n=>n.tier===5}, side:{label:'州监管与执法协同', test:n=>['STATE_REG','DOJ_EBSA'].includes(n.id)}};
+const nodeHidden = id => { const n=byIdAll[id]; return !n || [...hiddenLayers].some(k=>LAYERS[k].test(n)); };
+const isMobile = () => matchMedia('(max-width: 860px)').matches;
+const FONT = '"Source Sans 3","IBM Plex Sans","Helvetica Neue","Segoe UI",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif';
+const NW = 200;
+
+function el(name, attrs, parent){ const e = document.createElementNS(NS,name); for(const k in attrs) e.setAttribute(k, attrs[k]); (parent||svg).appendChild(e); return e; }
+function lineText(l){ return typeof l==='string' ? l : l.t; }
+function textW(s, fs){ let w=0; for(const ch of s){ w += (ch.codePointAt(0)>0x2E80 ? 1.0 : 0.56)*fs; } return w; }
+function wrapText(s, fs, maxW){ const out=[]; let cur=''; for(const ch of s){ if(textW(cur+ch,fs)>maxW && cur){ out.push(cur); cur=ch; } else cur+=ch; } if(cur) out.push(cur); return out; }
+function layout(n){ if(n._lay) return n._lay; const MAXW = NW-16; const title = wrapText(n.title, 13, MAXW); const lines = (n.lines||[]).flatMap(l => wrapText(lineText(l), (typeof l==='object' && l.red)?12:11.5, MAXW).map(t => [t, typeof l==='object' && !!l.red])); const data = (n.data||[]).flatMap(d => wrapText(d, 12, MAXW)); n._lay = {title, lines, data}; return n._lay; }
+function nodeHeight(n){ const L=layout(n); const pad=10, tagH=14, titleH=22, lineH=17, dataH=19; return pad+tagH+L.title.length*titleH + L.lines.length*lineH + ((n.data && showData.checked)?L.data.length*dataH:0) + pad; }
+// 锚点支持 "b@0.25"：在对应边上取 25% 位置（默认 0.5 中点）
+function parseSide(s){ const m=/^([lrtb])(?:@([\d.]+))?$/.exec(s||''); return m?{side:m[1], f:m[2]!==undefined?+m[2]:0.5}:{side:'b', f:0.5}; }
+function anchor(n, side, h, f=0.5){ const x=n.x, y=G.tierY[n.tier]; const L=x-NW/2; if(side==='b') return [L+NW*f, y+h]; if(side==='t') return [L+NW*f, y]; if(side==='l') return [L, y+h*f]; return [L+NW, y+h*f]; }
+function bez(p, t){ const [p0,p1,p2,p3]=p; const u=1-t; return [u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0], u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]]; }
+function roundedPath(pts, r){ pts = pts.filter((p,i)=> i===0 || p[0]!==pts[i-1][0] || p[1]!==pts[i-1][1]); if(pts.length<3) return `M${pts[0][0]},${pts[0][1]} L${pts[1][0]},${pts[1][1]}`; let d=`M${pts[0][0]},${pts[0][1]}`; for(let i=1;i<pts.length-1;i++){ const p0=pts[i-1], p1=pts[i], p2=pts[i+1]; const v1=[p1[0]-p0[0],p1[1]-p0[1]], v2=[p2[0]-p1[0],p2[1]-p1[1]]; const l1=Math.hypot(v1[0],v1[1]), l2=Math.hypot(v2[0],v2[1]); const rr=Math.min(r,l1/2,l2/2); if(rr<=0){ d+=` L${p1[0]},${p1[1]}`; continue; } const a=[p1[0]-v1[0]/l1*rr, p1[1]-v1[1]/l1*rr], b=[p1[0]+v2[0]/l2*rr, p1[1]+v2[1]/l2*rr]; d+=` L${a[0]},${a[1]} Q${p1[0]},${p1[1]} ${b[0]},${b[1]}`; } const last=pts[pts.length-1]; d+=` L${last[0]},${last[1]}`; return d; }
+function polyPoint(pts, t){ let total=0; const segs=[]; for(let i=1;i<pts.length;i++){ const L=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); segs.push(L); total+=L; } let target=total*t; for(let i=1;i<pts.length;i++){ if(target<=segs[i-1] || i===pts.length-1){ const k=segs[i-1]?target/segs[i-1]:0; return [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*k, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*k]; } target-=segs[i-1]; } return pts[pts.length-1]; }
+
+function render(){
+  svg.innerHTML = '';
+  const defs = el('defs',{});
+  const flt = el('filter',{id:'fxb',x:'-20%',y:'-20%',width:'140%',height:'140%'},defs); el('feGaussianBlur',{stdDeviation:1.4},flt);
+  for(const k in TYPES){ const m = el('marker',{id:'arr-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerUnits:'userSpaceOnUse',markerWidth:7*TYPES[k].width,markerHeight:7*TYPES[k].width,orient:'auto-start-reverse'},defs); el('path',{d:'M0,0 L10,5 L0,10 z',fill:TYPES[k].color},m); }
+  const gZones = el('g',{}), gEdges = el('g',{}); gFx = el('g',{class:'fx'}); const gLabels = el('g',{}), gNodes = el('g',{});
+  G.tiers.forEach((t,i)=>{ const y=G.tierY[i]; const g=el('g',{class:'tiercard'+(G.specTiers.includes(i)?' spec':'')},gZones); el('rect',{x:16,y:y,width:96,height:80,rx:8},g); el('text',{x:64,y:y+22,class:'tt','text-anchor':'middle'},g).textContent=t[0]; t.slice(1).forEach((s,j)=>{ el('text',{x:64,y:y+40+j*14,class:'td','text-anchor':'middle'},g).textContent=s; }); });
+  const byId = byIdAll;
+  const heights = Object.fromEntries(G.nodes.map(n=>[n.id,nodeHeight(n)]));
+  const labelPos = (e, sSide, s, t, pts) => {
+    if(e.lx!==undefined) return [e.lx, e.ly, e.anchor||'middle'];
+    if(sSide==='r'||sSide==='l'){ // 同行相邻：标签放在方框上方
+      const top = G.tierY[byId[e.f].tier]; return [(s[0]+t[0])/2, top-11, 'middle'];
+    }
+    return [...(e.via ? polyPoint(pts, e.lt??0.5) : bez(pts, e.lt??0.5)), 'middle'];
+  };
+  G.edges.forEach((e,i)=>{
+    const a=byId[e.f], b=byId[e.t]; if(!a||!b) return; const ha=heights[e.f], hb=heights[e.t];
+    const ps=parseSide(e.s), pt=parseSide(e.e); const sSide=ps.side, tSide=pt.side;
+    let s, t, d, pts;
+    if(e.route==='left'){ s=anchor(a,'l',ha); t=anchor(b,'l',hb); const lx=Math.min(s[0],t[0])-12; pts=[s,[lx,s[1]],[lx,t[1]],t]; d=roundedPath(pts,10); }
+    else if(e.route==='right'){ s=anchor(a,'r',ha); t=anchor(b,'r',hb); const rx=Math.max(a.x,b.x)+NW/2+60; pts=[s,[rx,s[1]],[rx,t[1]],t]; d=roundedPath(pts,16); }
+    else if(e.via){ s=anchor(a,sSide,ha,ps.f); t=anchor(b,tSide,hb,pt.f); pts=[s]; let cur=s; e.via.forEach(([k,val])=>{ cur = k==='h' ? [val,cur[1]] : [cur[0],val]; pts.push(cur); }); pts.push(t); d=roundedPath(pts,14); }
+    else if(sSide==='r'||sSide==='l'||tSide==='l'||tSide==='r'){ s=anchor(a,sSide,ha,ps.f); t=anchor(b,tSide,hb,pt.f); const dx=Math.max(40,Math.abs(t[0]-s[0])/2); const c1=[s[0]+(sSide==='r'?dx:sSide==='l'?-dx:0),s[1]], c2=[t[0]+(tSide==='l'?-dx:tSide==='r'?dx:0),t[1]]; pts=[s,c1,c2,t]; d=`M${s[0]},${s[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${t[0]},${t[1]}`; }
+    else { s=anchor(a,'b',ha,ps.f); t=anchor(b,'t',hb,pt.f); const c1=[s[0],(s[1]+t[1])/2], c2=[t[0],(s[1]+t[1])/2]; pts=[s,c1,c2,t]; d=`M${s[0]},${s[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${t[0]},${t[1]}`; }
+    const ty = TYPES[e.ty] || TYPES.admin;
+    const p = el('path',{class:'edge',d,stroke:ty.color,fill:'none','marker-end':`url(#arr-${e.ty})`,'data-i':i},gEdges);
+    p.setAttribute('stroke-width',ty.width); p.dataset.w=ty.width;
+    if(e.dash||ty.dash) p.setAttribute('stroke-dasharray', e.dash||ty.dash);
+    if(hiddenTypes.has(e.ty)){ p.classList.add('dim'); p.dataset.off='1'; }
+    const [lx,ly,anch] = labelPos(e,sSide,s,t,pts);
+    const lg = el('g',{class:'elabel','data-i':i},gLabels);
+    const txt = el('text',{x:0,y:0,'font-size':11,fill:ty.color,'text-anchor':anch,'dominant-baseline':'middle'},lg); txt.textContent=e.l;
+    const bb = txt.getBBox(); const r = el('rect',{x:bb.x-4,y:bb.y-2,width:bb.width+8,height:bb.height+4,rx:3},lg); lg.insertBefore(r,txt);
+    lg.setAttribute('transform',`translate(${lx},${ly})`);
+    if(hiddenTypes.has(e.ty)){ lg.classList.add('dim'); lg.dataset.off='1'; }
+    if(!showLabels.checked) lg.style.display='none';
+    const tip = `<b>${a.title}</b> → <b>${b.title}</b><br>${e.l} <span style="opacity:.7">· ${ty.label}</span>`;
+    p.addEventListener('mousemove',ev=>{ hoverEdge(i); showTip(ev, tip); });
+    p.addEventListener('mouseleave',()=>{ hoverEdge(null); hideTip(); });
+    lg.addEventListener('mousemove',ev=>{ hoverEdge(i); showTip(ev, tip); });
+    lg.addEventListener('mouseleave',()=>{ hoverEdge(null); hideTip(); });
+  });
+  G.nodes.forEach(n=>{
+    const L = layout(n); const h = heights[n.id]; const y=G.tierY[n.tier];
+    const g = el('g',{class:'node '+n.kind,'data-id':n.id,'data-tier':n.tier,transform:`translate(${n.x-NW/2},${y})`},gNodes);
+    el('rect',{class:'box',x:0,y:0,width:NW,height:h,rx:9},g);
+    let cy = 24; el('text',{class:'tag',x:10,y:cy},g).textContent=n.tag||'';
+    if(n.num) el('text',{class:'tag',x:NW-10,y:cy,'text-anchor':'end'},g).textContent=n.num;
+    L.title.forEach(t=>{ cy+=22; el('text',{class:'title',x:10,y:cy},g).textContent=t; });
+    L.lines.forEach(([t,red])=>{ cy+=17; el('text',{class:red?'dat':'ln',x:10,y:cy},g).textContent=t; });
+    if(n.data && showData.checked) L.data.forEach(t=>{ cy+=19; el('text',{class:'dat',x:10,y:cy},g).textContent=t; });
+    g.addEventListener('mousemove',ev=>{ hoverNode(n.id); showTip(ev, `<b>${n.title}</b><br><span style="opacity:.85">${(n.lines||[]).map(lineText).join('<br>')}</span>${n.data?`<br><span style="color:#ffb38a;font-weight:600">${n.data.join('<br>')}</span>`:''}`); });
+    g.addEventListener('mouseleave',()=>{ hoverNode(null); hideTip(); });
+    g.addEventListener('click',()=>{ select(n.id); });
+  });
+  renderLegend();
+  if(selected && byId[selected]){ renderPanel(byId[selected]); highlightNode(selected); } else renderPanel(null);
+  applyLayers(); applyQuery();
+  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+}
+// 画布有效范围：隐藏"专项条线两列"时裁掉右侧，隐藏"第4层"时裁掉底部
+function extent(){ return { w: hiddenLayers.has('side') ? 1880 : G.W, h: hiddenLayers.has('spec') ? 1580 : G.H }; }
+function applyLayers(){
+  G.nodes.forEach(n=>{ const g=svg.querySelector(`.node[data-id="${n.id}"]`); if(g) g.style.display = nodeHidden(n.id) ? 'none' : ''; });
+  G.edges.forEach((e,i)=>{ const off=nodeHidden(e.f)||nodeHidden(e.t); const p=svg.querySelector(`.edge[data-i="${i}"]`), l=svg.querySelector(`.elabel[data-i="${i}"]`);
+    if(p){ p.style.display=off?'none':''; if(off) p.dataset.off='1'; else if(!hiddenTypes.has(e.ty)) delete p.dataset.off; }
+    if(l){ l.style.display=(off||!showLabels.checked)?'none':''; if(off) l.dataset.off='1'; else if(!hiddenTypes.has(e.ty)) delete l.dataset.off; } });
+  svg.querySelectorAll('.tiercard').forEach((g,i)=>{ g.style.display=(hiddenLayers.has('people')&&i===1)||(hiddenLayers.has('spec')&&i===5)?'none':''; });
+}
+
+function renderLegend(){
+  const used=[...new Set(G.edges.map(e=>e.ty))];
+  legendEl.innerHTML = `<div class="lt">连线类型（点击隐藏 / 显示）</div>`;
+  used.forEach(k=>{ const t=TYPES[k]; const d=document.createElement('div'); d.className='li'+(hiddenTypes.has(k)?' off':''); d.innerHTML=`<svg viewBox="0 0 34 12"><line x1="1" y1="6" x2="27" y2="6" stroke="${t.color}" stroke-width="${t.width}" ${t.dash?`stroke-dasharray="${t.dash}"`:''}/><path d="M27,1 L33,6 L27,11 z" fill="${t.color}"/></svg><span>${t.label}</span>`; d.onclick=()=>{ if(hiddenTypes.has(k)) hiddenTypes.delete(k); else hiddenTypes.add(k); render(); }; legendEl.appendChild(d); });
+  const st=document.createElement('div'); st.className='lt'; st.textContent='节点样式'; legendEl.appendChild(st);
+  KINDS.forEach(([k,l,fill,stroke,w,dash])=>{ if(!G.nodes.some(n=>n.kind===k)) return; const d=document.createElement('div'); d.className='li fixed'; d.innerHTML=`<svg viewBox="0 0 34 12"><rect x="4" y="1" width="26" height="10" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/></svg><span>${l}</span>`; legendEl.appendChild(d); });
+  const ly=document.createElement('div'); ly.className='lt'; ly.textContent='图层（勾选显示）'; legendEl.appendChild(ly);
+  Object.entries(LAYERS).forEach(([k,l])=>{ const d=document.createElement('label'); d.className='li layer'; const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!hiddenLayers.has(k);
+    cb.onchange=()=>{ if(cb.checked) hiddenLayers.delete(k); else hiddenLayers.add(k); applyLayers(); if(!isMobile()) resetVB(); if(selected) highlightNode(selected); updateSelBtn(); };
+    d.appendChild(cb); d.appendChild(document.createTextNode(l.label)); legendEl.appendChild(d); });
+}
+
+// ---------- 高亮：只加粗上游链路，不隐藏其他内容 ----------
+let hoverId = null, hoverIdx = null;
+function upstreamOf(id){
+  const nodes=new Set([id]), edges=new Set(); let frontier=[id];
+  while(frontier.length){ const next=[]; G.edges.forEach((e,i)=>{ if(edges.has(i)||hiddenTypes.has(e.ty)||nodeHidden(e.f)||nodeHidden(e.t)) return; if(frontier.includes(e.t)){ edges.add(i); if(!nodes.has(e.f)){ nodes.add(e.f); next.push(e.f); } } }); frontier=next; }
+  return {nodes,edges};
+}
+function setEdgeBold(i,on){ const p=svg.querySelector(`.edge[data-i="${i}"]`), l=svg.querySelector(`.elabel[data-i="${i}"]`); if(!p) return; p.classList.toggle('up',on); p.setAttribute('stroke-width', on ? +p.dataset.w+1.8 : +p.dataset.w); if(l) l.classList.toggle('up',on); }
+// ---------- 动效：节点边框上的巡游光点 + 上游连线上的流光（沿箭头方向流向当前节点） ----------
+let gFx = null;
+const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function rrPath(w,h,r){ return `M${r},0 H${w-r} A${r},${r} 0 0 1 ${w},${r} V${h-r} A${r},${r} 0 0 1 ${w-r},${h} H${r} A${r},${r} 0 0 1 0,${h-r} V${r} A${r},${r} 0 0 1 ${r},0 Z`; }
+function sm(name, attrs, parent){ const a=document.createElementNS(NS,name); for(const k in attrs) a.setAttribute(k, attrs[k]); parent.appendChild(a); return a; }
+function clearFx(){ if(gFx) gFx.innerHTML=''; svg.querySelectorAll('.ring').forEach(x=>x.remove()); }
+// 边框光带：4 层同起点、不同长度的圆头线段叠成"亮头 + 渐隐尾"[class, 长度, 线宽]
+const TRAIL = [['t3',84,9],['t2',54,7],['t1',30,5.5],['t0',12,4.5]];
+// 光带配色按节点类型取其边框色：[尾部原色, 头部提亮色]
+const RING = {core:['#d9531e','#ffd0bd'], top:['#2b2b2b','#d6d6d6'], outcome:['#2b2b2b','#d6d6d6'], person:['#1f3a5f','#b4c5dc'], ministry:['#8a8a8a','#e6e6e6'], intermediary:['#b5b1a8','#f4f3ef'], local:['#8a8a8a','#e6e6e6'], spec:['#b45309','#f2cc98']};
+function addFx(nodeIds, edgeIdxs, focusId){
+  if(reduceMotion || !gFx) return;
+  // 连线：两层同相位的圆点虚线（外层橙色光晕 + 内层白色光点），dashoffset 循环 → 光点沿路径流动
+  edgeIdxs.forEach(i=>{
+    const p=svg.querySelector(`.edge[data-i="${i}"]`); const d=p && p.getAttribute('d'); if(!d) return;
+    [['halo',11,.38],['core',4.6,1]].forEach(([cls,w,op])=>{
+      const f=el('path',{class:'flow '+cls,d,fill:'none','stroke-width':w,'stroke-linecap':'round','stroke-dasharray':'0.1 24','stroke-opacity':op},gFx);
+      sm('animate',{attributeName:'stroke-dashoffset',from:'0',to:'-24.1',dur:'0.6s',repeatCount:'indefinite'},f);
+    });
+  });
+  // 节点：一段柔和光带沿圆角矩形边框匀速巡游（当前节点更快）。周长 P 为虚线周期 → 无缝循环
+  nodeIds.forEach(id=>{
+    const g=svg.querySelector(`.node[data-id="${id}"]`); if(!g) return;
+    const h=+g.querySelector('rect.box').getAttribute('height'); const focus=id===focusId;
+    const [tc,hc] = RING[byIdAll[id].kind] || RING.top;
+    const o=el('g',{class:'ring'+(focus?' focus':''),filter:'url(#fxb)',style:`--tc:${tc};--hc:${hc}`},g);
+    const probe=el('path',{d:rrPath(NW,h,9)},o); const P=probe.getTotalLength(); probe.remove();
+    const dur=(P/(focus?150:110)).toFixed(2)+'s';
+    TRAIL.forEach(([cls,len,w])=>{
+      const p=el('path',{class:'trail '+cls,d:rrPath(NW,h,9),fill:'none','stroke-width':w,'stroke-linecap':'round','stroke-dasharray':`${len} ${P-len}`},o);
+      sm('animate',{attributeName:'stroke-dashoffset',from:len,to:len-P,dur,repeatCount:'indefinite'},p);
+    });
+  });
+}
+function clearHl(){ clearFx(); svg.querySelectorAll('.edge').forEach(p=>p.setAttribute('stroke-width',p.dataset.w)); svg.querySelectorAll('.up,.hl').forEach(x=>x.classList.remove('up','hl')); }
+function highlightNode(id){ clearHl(); const {nodes,edges}=upstreamOf(id); svg.querySelectorAll('.node').forEach(g=>{ g.classList.toggle('hl',g.dataset.id===id); g.classList.toggle('up',nodes.has(g.dataset.id)&&g.dataset.id!==id); }); edges.forEach(i=>setEdgeBold(i,true)); addFx([...nodes],[...edges],id); }
+function highlightEdge(i){ clearHl(); const e=G.edges[i]; if(!e) return; setEdgeBold(i,true); svg.querySelectorAll('.node').forEach(g=>{ g.classList.toggle('hl',g.dataset.id===e.t); g.classList.toggle('up',g.dataset.id===e.f); }); addFx([e.f,e.t],[i],e.t); }
+function restoreHl(){ if(selected) highlightNode(selected); else clearHl(); }
+function hoverNode(id){ if(id===hoverId) return; hoverId=id; if(id) highlightNode(id); else restoreHl(); }
+function hoverEdge(i){ if(i===hoverIdx) return; hoverIdx=i; if(i!==null) highlightEdge(i); else restoreHl(); }
+function applyQuery(){
+  const q=query.trim(); if(!q){ svg.querySelectorAll('.node').forEach(x=>x.classList.remove('hit','dim')); return; }
+  const test = m => (m.title+m.tag+(m.lines||[]).map(lineText).join('')+(m.data||[]).join('')).includes(q);
+  svg.querySelectorAll('.node').forEach(x=>{ const m=byIdAll[x.dataset.id]; const hit=test(m); x.classList.toggle('hit',hit); x.classList.toggle('dim',!hit); });
+  G.edges.forEach((e,i)=>{ const l=svg.querySelector(`.elabel[data-i="${i}"]`); if(l&&!l.dataset.off) l.classList.toggle('dim',!(e.l.includes(q))); });
+}
+function select(id){ if(selected===id){ selected=null; clearHl(); renderPanel(null); updateSelBtn(); if(isMobile()) setSheet(false); return; } selected=id; renderPanel(byIdAll[id]); highlightNode(id); updateSelBtn(); if(isMobile()) setSheet(true); }
+function renderPanel(n){
+  if(!n){ panel.innerHTML = `<h2>一张图看全：机构 · 人事 · 数据</h2><p class="empty">自上而下六层：第0层 顶层统筹与法定授权（国会、总统与金融稳定监督委员会）→ 决策层（经总统提名、参议院确认的主要机关首长）→ 第2层 联邦监管与政策机构（右侧虚线为州监管及执法协同）→ 第3层 市场基础设施、自律组织与稳定支撑 → 第4层 市场承接端 → 第5层 政策工具与传导落点。第5层中，实线卡片为有官方依据的常设或法定工具；橙色虚线卡片为作者对传导路径的推演，非官方表述。<br><br>美国没有可与「国家队」或汇金简单类比的统一入市主体。稳定框架建立在美联储货币政策独立、立法与行政分权、联邦—州双轨银行体系、以州为主的保险监管、自律组织与市场基础设施，以及贴现窗口、存款保险、有序清算和外汇稳定基金等法定工具之上。紧急便利（如《联邦储备法》第13(3)条设施、已结束的 BTFP）只标明法律授权与存续状态，不画成正在启用的常设安排。<br><br><b>悬停</b>节点：加粗该节点及其全部上游链路，其余保持显示。<br><b>点击</b>节点：固定高亮并在此查看核验结果；再次点击取消。<br><b>核验数据总表</b>见下方折叠区；连线类型可在图例中按需隐藏。<br><b>导出</b>：Mermaid 全图 / Mermaid 选中（先点击固定一个节点）/ 复制 PNG 到剪贴板；图层可在图例底部开关。</p>`; return; }
+  const tierName = G.tiers[n.tier].join(' ');
+  panel.innerHTML = `<span class="tag ${n.kind}">${n.tag||''}</span><h2>${n.title}</h2><div class="tier">${tierName}</div>
+    <div class="desc">${(n.lines||[]).map(lineText).join('<br>')}</div>
+    ${n.data?`<div class="data">${n.data.join('<br>')}</div>`:''}
+    <h3>核验结果</h3><ul>${(n.verified||[]).map(([s,t,src])=>`<li><span class="st ${s}">${s==='ok'?'✅':'≈'}</span>${t}<span class="src">来源：${src}</span></li>`).join('')||'<li class="empty">定性描述，无数字可核</li>'}</ul>`;
+}
+
+// ---------- 核验数据总表 ----------
+const dataTable = document.getElementById('dataTable');
+const dataHint = document.getElementById('dataHint');
+function renderData(){
+  dataTable.innerHTML = `<p class="note">✅ 精确吻合官方或权威来源 · ≈ 量级正确但存在取整 / 口径差异。各数字时点不同，引用时请注明。</p>` +
+    DATA.map(([c,n,a,s,st])=>`<div class="dr"><span class="st ${st}">${st==='ok'?'✅':'≈'}</span><span class="num">${n}</span><span class="meta">${a} · ${s} · ${c}</span></div>`).join('');
+}
+renderData();
+let dataOpen=false;
+dataHint.textContent = `${DATA.length} 条 · 点击展开 ▸`;
+document.getElementById('dataToggle').onclick=()=>{ dataOpen=!dataOpen; dataTable.hidden=!dataOpen; dataHint.textContent = dataOpen ? `${DATA.length} 条 · 点击收起 ▾` : `${DATA.length} 条 · 点击展开 ▸`; };
+
+// ---------- tooltip / zoom / pan ----------
+const wrap = document.getElementById('canvasWrap');
+function showTip(ev, html){ if(isMobile()) return; const r=wrap.getBoundingClientRect(); tooltip.innerHTML=html; tooltip.style.display='block'; let x=ev.clientX-r.left+14, y=ev.clientY-r.top+14; if(x+tooltip.offsetWidth>r.width-10) x=ev.clientX-r.left-tooltip.offsetWidth-14; if(y+tooltip.offsetHeight>r.height-10) y=ev.clientY-r.top-tooltip.offsetHeight-14; tooltip.style.left=x+'px'; tooltip.style.top=y+'px'; }
+function hideTip(){ tooltip.style.display='none'; }
+function setVB(x,y,w,h){ vb={x,y,w,h}; svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`); }
+// 复位：桌面端整图适配；移动端默认放大到左上角约三列宽（整图在手机上太小无法阅读），viewBox 高宽比跟随屏幕方向
+function resetVB(){ if(isMobile()){ const r=svg.getBoundingClientRect(); const w=640; setVB(0,30,w,w*(r.height/r.width)); } else { const e=extent(); setVB(0,0,e.w,e.h); } }
+function svgPoint(ev){ const ctm=svg.getScreenCTM().inverse(); const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(ctm); return [p.x,p.y]; }
+// viewBox → 屏幕的映射（meet 模式：等比缩放 + 居中留白），用于触屏平移 / 双指缩放
+function fitMap(w,h){ const r=svg.getBoundingClientRect(); const s=Math.min(r.width/w, r.height/h); return { r, s, ox:(r.width-w*s)/2, oy:(r.height-h*s)/2 }; }
+let tState=null;
+svg.addEventListener('touchstart', ev=>{
+  hideTip();
+  if(ev.touches.length===1){ const t=ev.touches[0]; tState={mode:'pan', x:t.clientX, y:t.clientY, vb:{...vb}}; }
+  else if(ev.touches.length>=2){ const a=ev.touches[0], b=ev.touches[1]; const mx=(a.clientX+b.clientX)/2, my=(a.clientY+b.clientY)/2; tState={mode:'pinch', d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1, vb:{...vb}, p:svgPoint({clientX:mx,clientY:my})}; }
+}, {passive:true});
+svg.addEventListener('touchmove', ev=>{
+  if(!tState) return; ev.preventDefault();
+  if(tState.mode==='pan' && ev.touches.length===1){ const t=ev.touches[0]; const {s}=fitMap(tState.vb.w,tState.vb.h); setVB(tState.vb.x-(t.clientX-tState.x)/s, tState.vb.y-(t.clientY-tState.y)/s, tState.vb.w, tState.vb.h); }
+  else if(ev.touches.length>=2){ const a=ev.touches[0], b=ev.touches[1]; const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1; const mx=(a.clientX+b.clientX)/2, my=(a.clientY+b.clientY)/2;
+    const w1=Math.min(Math.max(tState.vb.w*tState.d/d,200),G.W*2.5), h1=w1*tState.vb.h/tState.vb.w; const {r,s,ox,oy}=fitMap(w1,h1);
+    setVB(tState.p[0]-(mx-r.left-ox)/s, tState.p[1]-(my-r.top-oy)/s, w1, h1); }
+}, {passive:false});
+const endTouch = ev => { if(ev.touches.length===1){ const t=ev.touches[0]; tState={mode:'pan', x:t.clientX, y:t.clientY, vb:{...vb}}; } else if(ev.touches.length===0) tState=null; };
+svg.addEventListener('touchend', endTouch); svg.addEventListener('touchcancel', endTouch);
+// 移动端：点空白处收起抽屉
+svg.addEventListener('click', ev=>{ if(isMobile() && sheetOpen && !ev.target.closest('.node,.edge,.elabel')) setSheet(false); });
+function zoomAt(ev,k){ const [px,py]=svgPoint(ev); const nw=Math.min(Math.max(vb.w*k,200),G.W*2.5); const nh=nw*(vb.h/vb.w); const x=px-(px-vb.x)*(nw/vb.w), y=py-(py-vb.y)*(nh/vb.h); setVB(x,y,nw,nh); }
+svg.addEventListener('wheel',ev=>{ ev.preventDefault(); zoomAt(ev, ev.deltaY>0?1.12:0.89); },{passive:false});
+let pan=null;
+svg.addEventListener('mousedown',ev=>{ if(ev.target.closest('.node,.edge,.elabel')) return; pan={x:ev.clientX,y:ev.clientY,vb:{...vb}}; svg.classList.add('panning'); });
+window.addEventListener('mousemove',ev=>{ if(!pan) return; const r=svg.getBoundingClientRect(); const sx=vb.w/r.width, sy=vb.h/r.height; setVB(pan.vb.x-(ev.clientX-pan.x)*sx, pan.vb.y-(ev.clientY-pan.y)*sy, pan.vb.w, pan.vb.h); });
+window.addEventListener('mouseup',()=>{ pan=null; svg.classList.remove('panning'); });
+const centerEv = () => { const r=svg.getBoundingClientRect(); return {clientX:r.left+svg.clientWidth/2, clientY:r.top+svg.clientHeight/2}; };
+document.getElementById('zin').onclick=()=>zoomAt(centerEv(),0.8);
+document.getElementById('zout').onclick=()=>zoomAt(centerEv(),1.25);
+document.getElementById('zreset').onclick=resetVB;
+document.getElementById('legendToggle').onclick=()=>{ const h=legendEl.style.display==='none'; legendEl.style.display=h?'':'none'; document.getElementById('legendHint').textContent = h ? '点击连线类型可隐藏 / 显示 ▾' : '展开 ▸'; };
+
+// ---------- controls ----------
+showLabels.onchange = render;
+showData.onchange = render;
+document.getElementById('search').addEventListener('input',ev=>{ query=ev.target.value; applyQuery(); });
+
+// ---------- 侧栏 / 移动端抽屉 ----------
+const panelToggle = document.getElementById('panelToggle');
+let sheetOpen = false;
+function setSheet(open){ sheetOpen=open; document.body.classList.toggle('sheet-open', open); panelToggle.classList.toggle('active', open); if(open) setTimeout(()=>ensureVisible(selected), 280); }
+function ensureVisible(id){ if(!id) return; const g=svg.querySelector(`.node[data-id="${id}"] rect.box`); if(!g) return; const r=svg.getBoundingClientRect(); const visH=r.height-document.querySelector('aside').getBoundingClientRect().height; const b=g.getBoundingClientRect(); const cy=b.top+b.height/2-r.top; if(cy>visH-30 || cy<10){ const {s}=fitMap(vb.w,vb.h); setVB(vb.x, vb.y+(cy-visH*0.5)/s, vb.w, vb.h); } }
+panelToggle.onclick = ()=>{ if(isMobile()) setSheet(!sheetOpen); else { const off=document.body.classList.toggle('no-aside'); panelToggle.classList.toggle('active', off); } };
+
+// ---------- 提示 / 导出弹窗 ----------
+let toastT=null;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ t.hidden=true; }, 3000); }
+async function copyText(s){ try{ await navigator.clipboard.writeText(s); return true; }catch(e){ const ta=document.getElementById('mText'); ta.focus(); ta.select(); try{ return document.execCommand('copy'); }catch(e2){ return false; } } }
+function dl(name, blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+let mDlName='';
+function showCode(title, code, filename){ document.getElementById('mTitle').textContent=title; const ta=document.getElementById('mText'); ta.value=code; mDlName=filename; document.getElementById('modal').hidden=false; copyText(code).then(ok=>toast(ok ? 'Mermaid 代码已复制到剪贴板' : '浏览器未授权剪贴板，请在弹窗中手动复制')); }
+document.getElementById('mClose').onclick=()=>{ document.getElementById('modal').hidden=true; };
+document.getElementById('modal').addEventListener('click', ev=>{ if(ev.target.id==='modal') ev.target.hidden=true; });
+document.getElementById('mCopy').onclick=()=>copyText(document.getElementById('mText').value).then(ok=>toast(ok ? '已复制到剪贴板' : '复制失败，请手动选择文本复制'));
+document.getElementById('mDl').onclick=()=>{ dl(mDlName, new Blob([document.getElementById('mText').value], {type:'text/plain;charset=utf-8'})); toast('已下载 '+mDlName); };
+
+// ---------- Mermaid 导出 ----------
+const mq = s => { let open=true; return String(s).replace(/"/g, ()=>{ const q=open?'“':'”'; open=!open; return q; }); };
+// 当前可见内容（遵循图层的连线类型开关），忽略悬停 / 选中高亮
+function visibleGraph(){ const nodes=new Set(G.nodes.filter(n=>!nodeHidden(n.id)).map(n=>n.id)); const edges=new Set(G.edges.map((e,i)=>i).filter(i=>!hiddenTypes.has(G.edges[i].ty) && nodes.has(G.edges[i].f) && nodes.has(G.edges[i].t))); return {nodes, edges}; }
+function mermaidFor(nodeSet, edgeSet){
+  const L=[];
+  L.push(`%% 美国金融监管与市场稳定架构 · 合并版（${nodeSet.size} 节点 / ${edgeSet.size} 连线）· 导出于 ${new Date().toLocaleString('zh-CN')}`);
+  L.push('%% 连线：--> 实线（任命督导 / 流动性与保险 / 清算托管）   -.-> 虚线（顶层协调 / 监管 / 传导映射）   ==> 粗线（股权、控股或接管）');
+  L.push('flowchart TB');
+  [...new Set(G.nodes.filter(n=>nodeSet.has(n.id)).map(n=>n.tier))].sort((a,b)=>a-b).forEach(t=>{
+    L.push(`  subgraph T${t}["${mq(G.tiers[t][0] + ' · ' + G.tiers[t].slice(1).join(''))}"]`);
+    G.nodes.filter(n=>n.tier===t && nodeSet.has(n.id)).sort((a,b)=>a.x-b.x).forEach(n=>{ L.push(`    ${n.id}["${mq([n.title, ...(n.lines||[]).map(lineText), ...(n.data||[])].join('<br/>'))}"]`); });
+    L.push('  end');
+  });
+  G.edges.forEach((e,i)=>{ if(!edgeSet.has(i)) return; const a = e.ty==='equity' ? '==>' : (e.ty==='top'||e.ty==='regulate'||e.ty==='map') ? '-.->' : '-->'; L.push(`  ${e.f} ${a}|"${mq(e.l)}"| ${e.t}`); });
+  const kinds={}; G.nodes.forEach(n=>{ if(nodeSet.has(n.id)) (kinds[n.kind] ||= []).push(n.id); });
+  L.push('  classDef kcore fill:#fff1ea,stroke:#d9531e,stroke-width:2.5px', '  classDef kperson fill:#f3f6fb,stroke:#1f3a5f,stroke-width:1.6px', '  classDef kministry fill:#fafaf8,stroke:#8a8a8a', '  classDef kintermediary fill:#fafaf8,stroke:#b5b1a8', '  classDef klocal fill:#fff,stroke:#8a8a8a,stroke-dasharray:6 4', '  classDef kspec fill:#fffaf3,stroke:#b45309,stroke-dasharray:6 4', '  classDef ktop fill:#fff,stroke:#2b2b2b,stroke-width:1.4px', '  classDef koutcome fill:#fff,stroke:#2b2b2b,stroke-width:1.4px');
+  Object.entries(kinds).forEach(([k,ids])=>L.push(`  class ${ids.join(',')} k${k}`));
+  return L.join('\n');
+}
+function excludedNote(){ const t=[...hiddenTypes].map(k=>TYPES[k].label), l=[...hiddenLayers].map(k=>LAYERS[k].label); return (t.length||l.length) ? `（已排除：${[...t,...l].join('、')}）` : ''; }
+const mSel = document.getElementById('mSel');
+function updateSelBtn(){ if(selected){ mSel.disabled=false; mSel.textContent=`Mermaid 选中 · ${upstreamOf(selected).nodes.size} 节点`; } else { mSel.disabled=true; mSel.textContent='Mermaid 选中'; } }
+document.getElementById('mAll').onclick = ()=>{ const {nodes,edges}=visibleGraph(); showCode(`Mermaid · 全图${excludedNote()}`, mermaidFor(nodes,edges), 'us-fin-reg-framework.mmd'); };
+mSel.onclick = ()=>{ if(!selected) return; const {nodes,edges}=upstreamOf(selected); showCode(`Mermaid · 选中：${byIdAll[selected].title} 及其全部上游`, mermaidFor(nodes,edges), `us-fin-reg-framework-upstream-${selected}.mmd`); };
+
+// ---------- PNG 导出（整图 → 剪贴板；忽略高亮 / 缩放，遵循图层与连线类型开关） ----------
+function exportPNG(){
+  const e=extent(); const scale=isMobile()?1.5:2;
+  const clone=svg.cloneNode(true);
+  clone.removeAttribute('id'); clone.removeAttribute('class'); clone.removeAttribute('style');
+  clone.querySelectorAll('.ring, g.fx').forEach(x=>x.remove());
+  clone.querySelectorAll('[data-off]').forEach(x=>x.remove());
+  clone.querySelectorAll('.node').forEach(g=>g.classList.remove('hl','up','hit','dim'));
+  clone.querySelectorAll('.edge').forEach(p=>{ p.classList.remove('up','active','dim'); p.setAttribute('stroke-width',p.dataset.w); p.removeAttribute('style'); });
+  clone.querySelectorAll('.elabel').forEach(l=>{ l.classList.remove('up','dim'); if(l.style.display==='none') l.remove(); else l.removeAttribute('style'); });
+  clone.querySelectorAll('.tiercard').forEach(g=>g.removeAttribute('style'));
+  const st=document.createElementNS(NS,'style'); st.textContent=document.getElementById('appCss').textContent; clone.insertBefore(st, clone.firstChild);
+  clone.setAttribute('xmlns', NS); clone.setAttribute('width', e.w*scale); clone.setAttribute('height', e.h*scale);
+  clone.setAttribute('viewBox', `0 0 ${e.w} ${e.h}`); clone.setAttribute('font-family', FONT);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], {type:'image/svg+xml;charset=utf-8'}));
+  const png=new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=img.width; c.height=img.height; const ctx=c.getContext('2d'); ctx.fillStyle='#f4f2ec'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0); URL.revokeObjectURL(url); c.toBlob(b=>b?res(b):rej(new Error('toBlob 返回空')), 'image/png'); }catch(err){ rej(err); } }; img.onerror=()=>rej(new Error('SVG 图像加载失败')); img.src=url; });
+  (async ()=>{
+    try{
+      if(!navigator.clipboard || !window.ClipboardItem) throw new Error('unsupported');
+      try{ await navigator.clipboard.write([new ClipboardItem({'image/png': png})]); }  // 优先用 Promise 形式：在用户手势内立即发起写入
+      catch(err){ const b=await png; await navigator.clipboard.write([new ClipboardItem({'image/png': b})]); }
+      toast(`PNG 已复制到剪贴板（${e.w*scale} × ${e.h*scale}）`);
+    }catch(err){
+      try{ dl('us-fin-reg-framework.png', await png); toast('当前浏览器不支持直接复制图片，已改为下载 PNG'); }
+      catch(err2){ toast('PNG 导出失败：'+(err2 && err2.message || err && err.message || err)); }
+    }
+  })();
+}
+document.getElementById('pngBtn').onclick = exportPNG;
+
+// 移动端初始状态：图例默认收起；跨越断点（窗口缩放 / 平板旋转）时重置视图与图例状态，避免桌面"整图适配"留在手机布局里（桌面端普通缩放窗口不触发）
+if(isMobile()){ legendEl.style.display='none'; document.getElementById('legendHint').textContent='展开 ▸'; }
+let wasMobile = isMobile();
+function onBreakpoint(){ const m=isMobile(); if(m===wasMobile) return; wasMobile=m; sheetOpen=false; document.body.classList.remove('sheet-open'); panelToggle.classList.remove('active');
+  legendEl.style.display=m?'none':''; document.getElementById('legendHint').textContent=m?'展开 ▸':'点击连线类型可隐藏 / 显示 ▾'; resetVB(); }
+matchMedia('(max-width: 860px)').addEventListener('change', onBreakpoint);
+let rsT=null; window.addEventListener('resize', ()=>{ clearTimeout(rsT); rsT=setTimeout(onBreakpoint, 120); });
+resetVB(); render();
+
+</script>
+</body>
+</html>
